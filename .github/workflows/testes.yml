@@ -1,0 +1,37 @@
+# BAILÃO: os testes de PC, o firmware e o gêmeo (que só roda no Linux), a cada push e pull request.
+name: testes
+on:
+  push:
+  pull_request:
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TOOLCHAIN_URL: https://github.com/jvitkauskas/pi32v2-llvm/releases/download/pi32v2-23.1.5-2/pi32v2-llvm-23.1.5-2-linux-x64.tar.xz
+      TOOLCHAIN_SHA256: cb896562418a2be93edb9bac26af4bc81a106a32974002a78e6b9fc203c93990
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: toolchain pi32v2 (conferido pelo SHA256)
+        run: |
+          curl -fLo toolchain.tar.xz "$TOOLCHAIN_URL"
+          echo "$TOOLCHAIN_SHA256  toolchain.tar.xz" | sha256sum -c
+          mkdir toolchain && tar -xJf toolchain.tar.xz -C toolchain --strip-components=1
+      - name: testes de PC
+        run: make test
+      - name: firmware (e as folgas da flash e da RAM)
+        run: EDITOR_E2E=0 INSTALLER_E2E=0 sh fw/build.sh
+      - name: dicionário (só mostra)
+        run: python3 ferramentas/traduzir.py mostrar
+      - name: gêmeo de PC
+        run: make twin
+      - name: guardar o firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/fw/fw.area
+            build/fw/installer-fm1.html

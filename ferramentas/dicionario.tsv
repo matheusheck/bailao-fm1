@@ -1,0 +1,187 @@
+# BAILÃO: o dicionário inglês → português dos identificadores do código (ferramentas/traduzir.py).
+# Semente da fase 0, tirada de .claude/skills/fm1/referencias/glossario.md (coluna "código").
+#
+# Formato: uma entrada por linha, separada por TAB:  ingles<TAB>portugues
+#   palavra            traduz um PEDAÇO de identificador (separado por _ ou por maiúscula):
+#                      seq_cells_get → seq_celulas_obter;  TRK_COL → TRL_COR
+#   =identificador     traduz um identificador INTEIRO e tem prioridade sobre os pedaços
+#                      (para colisões e para uma ordem mais natural em português)
+#   !palavra           nunca traduzir este pedaço (registradores, nomes próprios, jargão)
+# Português sem acento e sem ç (C não aceita). Linhas com # são comentário.
+
+# --- música e sequenciador
+track	trilha
+tracks	trilhas
+trk	trl
+step	passo
+steps	passos
+pattern	padrao
+patterns	padroes
+pat	padr
+song	musica
+section	secao
+chain	corrente
+bar	compasso
+bars	compassos
+beat	batida
+note	nota
+notes	notas
+vel	forca
+velocity	forca
+fill	virada
+ratchet	rajada
+nudge	empurrao
+slide	deslize
+lock	trava
+locks	travas
+condition	condicao
+rec	grav
+record	gravar
+recording	gravando
+undo	desfazer
+redo	refazer
+layer	camada
+punch	soco
+mute	mudo
+chord	acorde
+scale	escala
+transpose	transpor
+arp	arp
+swing	swing
+tempo	andamento
+
+# --- som
+sound	som
+snd	som
+sounds	sons
+preset	predef
+presets	predefs
+fav	fav
+favs	favs
+user	usuario
+engine	motor
+voice	voz
+voices	vozes
+drum	bateria
+drums	bateria
+dkit	kitbat
+kick	bumbo
+snare	caixa
+clap	palma
+hat	chimbal
+rim	aro
+bass	grave
+lead	melodia
+filter	filtro
+flt	filtro
+cutoff	corte
+reso	resson
+attack	ataque
+decay	queda
+release	soltura
+tune	afina
+level	nivel
+lvl	niv
+drive	saturacao
+mix	mix
+send	envio
+sample	amostra
+smp	amo
+delay	delay
+reverb	reverb
+chorus	chorus
+
+# --- aparelho, tela e sistema
+screen	tela
+scr	tela
+button	botao
+btn	botao
+knob	pot
+key	tecla
+keys	teclas
+page	pagina
+pg	pag
+tile	ladrilho
+draw	desenhar
+theme	tema
+color	cor
+col	cor
+light	luz
+lights	luzes
+save	salvar
+load	abrir
+erase	apagar
+copy	copiar
+move	mover
+project	projeto
+settings	ajustes
+rescue	resgate
+version	versao
+battery	carga
+core	nucleo
+twin	gemeo
+installer	instalador
+visualiser	visualizador
+store	guarda
+bank	banco
+
+# --- verbos e palavras comuns
+get	obter
+set	definir
+put	por
+init	iniciar
+start	comecar
+stop	parar
+play	tocar
+playing	tocando
+reset	zerar
+clear	limpar
+read	ler
+write	escrever
+update	atualizar
+block	bloco
+left	esq
+right	dir
+time	tempo
+rate	taxa
+count	conta
+len	tam
+length	tamanho
+cells	celulas
+first	primeiro
+last	ultimo
+next	prox
+prev	ant
+name	nome
+view	vista
+check	checar
+find	achar
+
+# --- identificadores inteiros (exemplos do mecanismo)
+=seq_cells_get	seq_ler_celulas
+=seq_step_get	seq_ler_passo
+=seq_step_write	seq_escrever_passo
+
+# --- nunca traduzir
+!gb
+!seq
+!ui
+!ed
+!fm6
+!midi
+!usb
+!lfo
+!env
+!fx
+!uart
+!adc
+!spi
+!irq
+!xip
+!lz4
+!crc
+!kit
+!flash
+!sloop
+!home
+!tap
