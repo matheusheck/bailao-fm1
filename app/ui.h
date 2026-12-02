@@ -107,8 +107,10 @@ void ui_draw(const ui_view *v);
 /* the screen's colours (HOME > SCREEN > COLOR): NIGHT, SLOOP's GREEN AMBER CYAN RED MONO, or your theme */
 typedef struct { uint16_t bg, panel, panel2, line, txt, dim; } ui_palette;
 extern ui_palette ui_pal;
-#define UI_NTHEMES 6
+#define UI_NTHEMES 7                                       /* (BAILÃO: o tema BAILÃO na frente dos 6 do SLOOP 3) */
+#define UI_TEMA_BAILAO 0                                   /* (BAILÃO) o padrão: as cores do BAILE (PLANO, seção 5) */
 extern const char *const ui_theme_name[UI_NTHEMES];
 void ui_theme(int i);                                      /* a built-in one */
 void ui_theme_own(const uint16_t c[5], uint16_t bg);       /* yours: five steps faintest .. strongest, the background */
-extern const uint16_t ui_knob_col[4];
+extern uint16_t ui_knob_col[4];                            /* (BAILÃO: muda com o tema) */
+extern const uint16_t ui_cores_trilhas_bailao[5];         /* (BAILÃO) as trilhas na ordem interna: 1, 2, 3, bateria, 4 */

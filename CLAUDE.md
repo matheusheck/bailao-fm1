@@ -1,5 +1,8 @@
 # BAILÃO
 
+**BAILÃO por Mulú e Heckinho** (assinatura desejada; só em público com o ok do Mulú — PLANO, D11). Heckinho é quem
+toca este fork.
+
 Fork do SLOOP 3 (`isod89/sloop3-fm1`) para o M-VAVE FM-1, com as batidas e as cores do BAILE
 (`arrastao/baile-fm1`), feito para o funk e os ritmos brasileiros.
 
@@ -19,9 +22,10 @@ Fork do SLOOP 3 (`isod89/sloop3-fm1`) para o M-VAVE FM-1, com as batidas e as co
 ## Estado
 
 Fase 0 pronta (PLANO, seção 6): fork `matheusheck/bailao-fm1` (`origin`), `upstream` no SLOOP 3, toolchain em
-`toolchain/`, testes e firmware no Mac, firmware 3.4.4 idêntico ao oficial, gêmeo verde no CI. Fase 1 começou no
-branch `fase-1`: importação do SLOOP 2.8 desligada (`app/bailao.h`), folga do firmware de 440 → 9.124 bytes. As
-escolhas do fork sobre o código do SLOOP 3 ficam como chaves em `app/bailao.h`.
+`toolchain/`, testes e firmware no Mac, firmware 3.4.4 idêntico ao oficial, gêmeo verde no CI. Fase 1 no branch
+`fase-1`: importação do SLOOP 2.8 desligada, fonte com acentos, tema BAILÃO, dados próprios (D5) e a abertura do
+paredão; folga do firmware 7.688 bytes. Falta: textos em português, SOBRE, instalador, docs. As escolhas do fork
+sobre o código do SLOOP 3 ficam como chaves em `app/bailao.h`. Quem faz o push é o Heckinho.
 
 Comandos do dia a dia:
 

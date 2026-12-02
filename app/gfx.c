@@ -147,6 +147,13 @@ static int glyph_of(const char **ps)
     if (c == 0xC3 && *s) {                               /* the accented capitals (and their small letters) */
         int d = *s++ & ~0x20;
         c = d == 0x89 ? 64 : d == 0x88 ? 65 : d == 0x80 ? 66 : d == 0x87 ? 67 : d == 0x8A ? 68 : 3;
+        if (c == 3) {                                    /* (BAILÃO) as do português: Á Â Ã Í Ó Ô Õ Ú (tools/mkfont.py) */
+            switch (d) {
+            case 0x81: c = 77; break; case 0x82: c = 78; break; case 0x83: c = 79; break; case 0x8D: c = 80; break;
+            case 0x93: c = 81; break; case 0x94: c = 82; break; case 0x95: c = 83; break; case 0x9A: c = 84; break;
+            default: break;
+            }
+        }
         *ps = (const char *)s; return c;
     }
     if (c == 0xE2 && s[0] == 0x86 && s[1] == 0x92) { *ps = (const char *)(s + 2); return 69; }   /* → */

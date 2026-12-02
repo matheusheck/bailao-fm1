@@ -131,6 +131,19 @@ copie o hábito. Emulador e gêmeo não provam que o M-UPGRADE, a flash real ou 
   copie WAV, `.fm1s` nem a arte de abertura sem autorização escrita. Batidas (quais passos tocam), nomes e cores
   podem vir.
 
+## As chaves do BAILÃO e as ferramentas de tela
+
+- `app/bailao.h` guarda as escolhas do fork sobre o SLOOP 3, cada uma uma chave com a decisão do PLANO:
+  `BAILAO_IMPORTA_SLOOP28` (D10), `BAILAO_DADOS_PROPRIOS` (D5), `BAILAO_PAREDAO`, `BAILAO_ASSINATURA` (D11).
+  Mudança nova no código herdado? Uma chave nova lá, com comentário em português.
+- **Ver as telas no Mac:** `make test` grava `build/shots/*.ppm` no tema BAILÃO (inclusive a abertura,
+  `splash-*.ppm`, e o visualizador, `vis-*.ppm`). Converta com `sips -s format png X.ppm --out X.png` e **olhe**
+  antes de dizer que uma tela está boa. O `ui_shots` também confere que cada azulejo bate com o desenho inteiro:
+  desenho que guarda estado entre azulejos reprova.
+- **Fontes** (`app/fonts.c` é gerado): Pillow num venv e a Inter Bold 4.0 do `rsms/inter`, depois
+  `INTER_BOLD=/caminho/Inter-Bold.otf python tools/mkfont.py app/fonts.c`. Caractere novo entra no fim de `CHARS`
+  e no `glyph_of` de `app/gfx.c`; os 3 tamanhos custam ~330 bytes por letra acentuada.
+
 ## Pegadinhas conhecidas
 
 - Os comentários do SLOOP 3 citam "4.0", "4.0.1"…: é uma numeração interna antiga das 3.4.x, não uma versão futura.

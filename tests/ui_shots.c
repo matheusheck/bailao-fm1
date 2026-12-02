@@ -46,7 +46,7 @@ static void tile(ui_view *v, int i, const char *text, int style, int flags, uint
 {
     snprintf(v->tile[i].text, sizeof v->tile[i].text, "%s", text); v->tile[i].style = (uint8_t)style; v->tile[i].flags = (uint8_t)flags; v->tile[i].col = col;
 }
-static const uint16_t C[5] = { RGB(80, 160, 255), RGB(80, 230, 120), RGB(255, 220, 60), RGB(255, 150, 40), RGB(240, 120, 220) };
+static const uint16_t C[5] = { RGB(138, 77, 255), RGB(0, 255, 255), RGB(255, 78, 137), RGB(255, 227, 0), RGB(239, 122, 60) };   /* (BAILÃO: as cores do tema BAILÃO, app/ui.c) */
 static const char *const PADS[16] = { "KICK", "KICK2", "SNARE", "CLAP", "HAT", "OPEN", "PEDAL", "RIM",
                                       "SNR 2", "TOM L", "TOM H", "CRASH", "RIDE", "SHAKE", "CONGA", "BELL" };
 /* the visualiser: a made-up mix at 22 kHz (a kick on the beats, a bass, chords, hats, a little stereo) */
@@ -101,6 +101,7 @@ int main(void)
 {
     static const char *const S[5] = { "ROUND BASS", "SOFT PAD", "BRIGHT LEAD", "808", "WIDE PAD" };
     static const char *const K[5] = { "ANALOG", "ANALOG", "ANALOG", "DRUMS", "ANALOG" };
+    ui_theme(UI_TEMA_BAILAO);                             /* (BAILÃO: as telas no tema padrão) */
     ui_view v; memset(&v, 0, sizeof v);
     v.ntrk = 5; v.trk = 0; v.bpm = 92; v.playing = 1; v.bar = 2; v.beat = 4; v.blink = 1;
     snprintf(v.status, sizeof v.status, "P1");

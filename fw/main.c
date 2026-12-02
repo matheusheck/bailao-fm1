@@ -187,7 +187,7 @@ static int theme_ok(void)
 COLD static void color_apply(void)
 {
     static const uint16_t DEF[NTRK] = { RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26), RGB(240, 110, 200) };
-    for (int k = 0; k < NTRK; k++) TRK_COL[k] = DEF[k];
+    for (int k = 0; k < NTRK; k++) TRK_COL[k] = scr_color == UI_TEMA_BAILAO ? ui_cores_trilhas_bailao[k] : DEF[k];   /* (BAILÃO) */
     if (scr_color >= UI_NTHEMES && theme_ok()) {         /* (no theme (yet): the first palette meanwhile) */
         const uint8_t *t = us_theme; uint16_t c[5];
         for (int k = 0; k < 5; k++) c[k] = (uint16_t)(t[12 + 2 * k] | t[13 + 2 * k] << 8);
@@ -4626,6 +4626,7 @@ static const store_flash SF RAMCONST = { flash_read, flash_erase_start, flash_pr
 __attribute__((noinline)) static void ram_erase(uint32_t a) { flash_wait_idle(); if (!flash_erase_start(a)) flash_wait_idle(); }
 __attribute__((noinline)) static int ram_store_run(void) { int r; while ((r = store_step()) == 1) { } flash_wait_idle(); return r; }
 /* (3.3.5) the project saved now, at the start: its parts made between the flash's operations (the window back on) */
+#if !BAILAO_DADOS_PROPRIOS || BAILAO_IMPORTA_SLOOP28        /* (BAILÃO: só as importações, desligadas, salvam na partida) */
 COLD static int save_now(void)
 {
     uint32_t crc, n = proj_measure(&crc);
@@ -4637,6 +4638,7 @@ COLD static int save_now(void)
         proj_feed();
     }
 }
+#endif
 #if !BAILAO_IMPORTA_SLOOP28
 /* (BAILÃO, D10) o banco de sons do usuário vazio, como o us_from_sloop o deixava num aparelho sem SLOOP 2.8 */
 COLD static int banco_de_sons_vazio(uint8_t *banco)
@@ -4682,6 +4684,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
         }
         BOOT_STEP(10);
         proj_used = store_proj_find(0, 0, 0) == 0 ? 1u : 0u;
+#if !BAILAO_DADOS_PROPRIOS
         if (!proj_used && !safe_start) {                  /* (3.3.5) one project: the newest of the 8 places of 3.0 to 3.3.4, once */
             int old = store_old_latest(), n = old >= 0 ? store_old_load(old, sbuf, sizeof sbuf) : -1;
             project_extra x; memset(&x, 0, sizeof x); x.ps = &PS; x.keep = keep;
@@ -4690,6 +4693,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
                 if (save_now() == 2) { static char m[40]; char *p = put_s(m, "ONE PROJECT NOW: YOUR PROJECT "); p = put_u(p, (uint32_t)old + 1); *p = 0; boot_msg = m; }
             }
         }
+#endif
 #if BAILAO_IMPORTA_SLOOP28
         if (!proj_used && !safe_start) {                  /* SLOOP 2.8's (never written by SLOOP 3): the project */
             uint8_t *b = (uint8_t *)fxmem;                /* (the delay's memory: free until the sound starts) */

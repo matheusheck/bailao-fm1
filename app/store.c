@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Projects in flash (store.h). Written for this project. */
 #include "store.h"
+#include "bailao.h"
 #include "../core/gb.h"
 #if defined(__PI32V2__)
 #define XT __attribute__((section(".xtext.store")))      /* (3.3.5: what never runs while the flash works: from the window) */
@@ -11,6 +12,11 @@
 #endif
 
 #define MAGIC 0x32504247u                         /* "GBP2": the areas (the betas' slots, "GBP1", are not read) */
+#if BAILAO_DADOS_PROPRIOS
+#define MAGIC_SONS 0x31534C42u                    /* (BAILÃO, D5) "BLS1": os sons do usuário do BAILÃO */
+#else
+#define MAGIC_SONS MAGIC
+#endif
 typedef struct { uint32_t magic, seq, len, dcrc; uint8_t slot, pad[3]; uint32_t hcrc; } hdr;   /* 24 bytes */
 
 static const store_flash *F;
@@ -40,7 +46,7 @@ static uint32_t size_of(int area) { return area < SND_AREA ? STORE_COPY : 4096u;
 static int hdr_read(int area, hdr *h)
 {
     if (F->read(base_of(area), h, sizeof *h)) return 0;
-    if (h->magic != MAGIC || h->hcrc != crc32_ieee(0, h, 20)) return 0;
+    if (h->magic != (area < SND_AREA ? MAGIC : MAGIC_SONS) || h->hcrc != crc32_ieee(0, h, 20)) return 0;
     return area < SND_AREA ? h->slot < STORE_SLOTS && h->len <= STORE_MAX : h->slot == STORE_SOUNDS_SLOT && h->len <= STORE_SOUNDS_MAX;
 }
 /* an area is good when its data's CRC matches too (read through buf) */
@@ -111,7 +117,11 @@ static int raw_step(void)
     R.state = 0; return 2;
 }
 /* ---------------------------------------------------------------- 3.3.5: the one project's two banks */
+#if BAILAO_DADOS_PROPRIOS
+#define MAGIC3 0x31414C42u                        /* (BAILÃO, D5) "BLA1": o projeto do BAILÃO */
+#else
 #define MAGIC3 0x33504247u                        /* "GBP3" */
+#endif
 #define PSECT (STORE_PBANK / 4096u)
 static uint32_t pbank(uint32_t b) { return STORE_BASE + b * STORE_PBANK; }
 /* (3.4.0, Sam: "saving a pattern while it plays cuts the sound") a copy may start at any sector of its bank (the
@@ -327,7 +337,7 @@ XT int store_sounds_begin(const void *data, uint32_t len)
     W.seq = (oa && a.seq > (ob ? b.seq : 0u) ? a.seq : ob ? b.seq : 0u) + 1u;
     W.pages = (len + 255u) / 256u;
     W.at = 0; W.vat = 0; W.done_ops = 0; W.all_ops = 1u + W.pages + 1u;
-    W.h.magic = MAGIC; W.h.seq = W.seq; W.h.len = len; W.h.dcrc = crc32_ieee(0, data, len);
+    W.h.magic = MAGIC_SONS; W.h.seq = W.seq; W.h.len = len; W.h.dcrc = crc32_ieee(0, data, len);
     W.h.slot = STORE_SOUNDS_SLOT; W.h.pad[0] = W.h.pad[1] = W.h.pad[2] = 0; W.h.hcrc = crc32_ieee(0, &W.h, 20);
     W.state = 1;
     return 0;

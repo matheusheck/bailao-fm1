@@ -1142,7 +1142,7 @@ static void sc_vis(void)
     printf("[%8.3f]    style kept: %d\n", tw_s(), vis_style);
     /* 3.3.6: six styles; a style kept by 3.0-3.3.5 (twelve) finds its place, the six taken out the oscilloscope */
     EXPECT(VIS_N == 6 && !strcmp(vis_name[vis_from12[0]], "OSCILLOSCOPE") && !strcmp(vis_name[vis_from12[1]], "SPECTRUM") && !strcmp(vis_name[vis_from12[4]], "VU METERS") &&
-           !strcmp(vis_name[vis_from12[7]], "LCD") && !strcmp(vis_name[vis_from12[10]], "WIRES") && !strcmp(vis_name[vis_from12[11]], "SLOOP") && vis_from12[2] == 0 && vis_from12[9] == 0,
+           !strcmp(vis_name[vis_from12[7]], "LCD") && !strcmp(vis_name[vis_from12[10]], "WIRES") && !strcmp(vis_name[vis_from12[11]], BAILAO_PAREDAO ? "PAREDÃO" : "SLOOP") && vis_from12[2] == 0 && vis_from12[9] == 0,
            "the twelve styles' places among the six");
     /* SAVE on the SONG pages (3.1.6): tapped, the song saved and the page kept, as SLOOP 2.8.5's SONG screen */
     /* (4.0, as SLOOP 2.8.5) SAVE tapped on TRACKS: the SONG screen; SAVE on it: saved, the screen kept */

@@ -3,6 +3,10 @@
 > Rascunho v0 · 02/12/2026 · base: SLOOP 3.4.4 (`isod89/sloop3-fm1@c49c4b9`) · inspiração: BAILE 0.8
 > (`arrastao/baile-fm1@c23cd1f`)
 
+**Assinatura:** **BAILÃO por Mulú e Heckinho** — assim como o BAILE é "by MULÚ". Vai para a tela e para os
+releases quando o Mulú topar (D11); até lá, "BAILÃO por Heckinho · nascido do BAILE do Mulú" (na tela, que é
+estreita: "POR HECKINHO / DO BAILE DO MULÚ").
+
 **Em uma frase:** o BAILÃO é o SLOOP 3 com alma de baile — a interface, o motor, a gravação e as camadas do SLOOP 3,
 as batidas e as cores do BAILE, feito para o funk e os ritmos brasileiros, para o M-VAVE FM-1, **tudo em português**.
 
@@ -55,6 +59,7 @@ O BAILE é limitado de propósito (1 compasso, 4 partes, sem salvar, sem gravar,
 | **D6** | Instala pelo **m-bootloader**, página instaladora só em pt-BR (`instalador-bailao-*.html`) | o caminho mais seguro que existe hoje (checa antes de rodar, menu de recuperação) | quem nunca instalou m-bootloader passa pelo M-Flasher uma vez |
 | **D7** | Nome **BAILÃO**, versão começa em **0.1**; SOBRE diz "baseado no SLOOP 3.4.4" | identidade própria, crédito claro | precisa do glifo Ã na fonte |
 | **D8** | Botões físicos mantêm o nome impresso (FX, SAVE, REC…); tela e docs dizem a função em português | o que está escrito no aparelho não muda | o diagrama faz a ponte |
+| **D11** | Assinatura **"BAILÃO por Mulú e Heckinho"** na abertura, no SOBRE, no instalador e nos releases; reserva até o ok do Mulú: "BAILÃO por Heckinho · nascido do BAILE do Mulú" | o BAILÃO nasce do BAILE do Mulú; o Heckinho faz o fork | botar o nome de alguém como coautor só com o "sim" dele: pedir junto com a autorização dos samples e da arte |
 | **D10** | **Abrir espaço antes de crescer**: tirar a importação do SLOOP 2.8 e a música demo; se faltar, sets de samples (detalhes na seção 7) | medido na fase 0: o firmware tem só 440 bytes livres | o BAILÃO deixa de ler dados do SLOOP 2.8 |
 | **D9** | Repositório: fork no GitHub de `isod89/sloop3-fm1` → `bailao-fm1`, com `upstream` apontando para o original | histórico e crédito preservados, sync com o upstream | criar o fork é ação sua no GitHub |
 
@@ -179,7 +184,7 @@ lista `CHARS`).
    em 5 colunas, cada uma com a borda na cor de uma trilha;
 2. os cones dão a pancada de um compasso de Tamborzão (bumbo nos passos 1, 7 e 11), sem som, só o desenho;
 3. por último acende o letreiro **BAILÃO** no topo, amarelo `#FFD24E` com sombra rosa `#FF4E89` (como o título do
-   BAILE), com os LEDs correndo em volta.
+   BAILE), com os LEDs correndo em volta, e embaixo dele, menor, em creme: **POR MULÚ E HECKINHO** (D11).
 
 Desenho nosso, feito em código com retângulos e círculos, como o barco é hoje — nada da arte do BAILE.
 
@@ -227,15 +232,25 @@ idêntico ao do upstream. **✅ Fase 0 pronta.**
 
 - [ ] **Abrir espaço primeiro (D10)**: sem isso, nada do resto cabe.
   - [x] Passo 1, importação do SLOOP 2.8 desligada (`app/bailao.h`, `BAILAO_IMPORTA_SLOOP28 0`): folga do firmware
-        de 440 para **9.124 bytes**; `make test` e firmware passam no Mac. Falta o gêmeo no CI (branch `fase-1`).
+        de 440 para **9.124 bytes**; `make test` e firmware passam no Mac; gêmeo verde no CI (branch `fase-1`, 0 falhas).
   - [ ] Passo 2, música demo: fica até a fase 2 (ela também ajusta os efeitos na partida; sai quando as batidas
         entrarem).
   - [ ] Passo 3, sets de samples: só se faltar espaço.
-- [ ] Fonte com Ã Õ Á Í Ó Ú Â Ô.
-- [ ] Todos os textos de tela em pt-BR + teste de "cabe no campo" + teste de "sem inglês".
-- [ ] Tema BAILÃO como padrão.
-- [ ] Abertura do paredão e visualizador PAREDÃO; SOBRE com versão e crédito.
-- [ ] Assinatura de dados própria (D5).
+- [x] Fonte com os 12 acentos do português (Á Â Ã À Ç É Ê Í Ó Ô Õ Ú) nos três tamanhos (`tools/mkfont.py`,
+      `app/gfx.c`). A Inter 4.0 refaz os glifos do SLOOP 3 iguais (só 3 avanços mudam 1 px). Custo: +4 KB.
+- [ ] Todos os textos de tela em pt-BR + teste de "cabe no campo" + teste de "sem inglês". (Já em português: os
+      nomes dos temas e o estilo PAREDÃO.)
+- [x] Tema BAILÃO como padrão (`app/ui.c`: fundo `#171410`, degradê creme, trilhas e knobs nas cores do BAILE; os 6
+      temas do SLOOP 3 continuam, agora VERDE, ÂMBAR, CIANO, VERMELHO, SUAVE). As capturas do `make test` saem nele.
+- [x] Abertura do paredão e visualizador PAREDÃO (`app/vis.c`, `BAILAO_PAREDAO`); o código do barco ficou desligado
+      no arquivo. Assinatura na tela: a reserva "POR HECKINHO / DO BAILE DO MULÚ" (`BAILAO_ASSINATURA`, D11).
+- [ ] SOBRE com versão e crédito: "BAILÃO 0.1 · POR MULÚ E HECKINHO · BASEADO NO SLOOP 3.4.4" (ou a reserva, D11).
+- [x] Assinatura de dados própria (D5): projeto `BLA1`, sons do usuário `BLS1` (`app/store.c`); leitura das betas
+      3.0–3.3.4 do SLOOP 3 desligada.
+
+Estado em 02/12/2026, branch `fase-1`: `make test` e firmware passam no Mac, folga do firmware **7.688 bytes**. O
+gêmeo ainda não rodou estas mudanças (só roda no CI: precisa de push); já ajustei a única expectativa dele que mudava
+(o nome do estilo PAREDÃO, `host/twin.c`). Não testado no FM-1.
 - [ ] Página instaladora só em pt-BR.
 - [ ] `LEIAME.md`, `docs/GUIA.md`, `docs/DIAGRAMA-DE-USO.md` v1 (com as telas reais).
 
@@ -320,6 +335,9 @@ A partir do primeiro passo o firmware deixa de ser idêntico ao do upstream: a p
 **Depois do passo 1** (branch `fase-1`): firmware 274.524 de 283.648 bytes, **folga 9.124**; RAM slot com folga de
 1.080 bytes; o resto igual. O passo 2 ficou para a fase 2.
 
+**Depois de fonte, tema, D5 e paredão:** firmware 275.960 de 283.648 bytes, **folga 7.688** (a fonte custou ~4 KB;
+o paredão no lugar do barco devolveu ~2,4 KB; a D5 tirou a leitura das betas). RAM slot com folga de 1.064 bytes.
+
 ## 8. Riscos
 
 | Risco | Efeito | O que fazer |
@@ -342,7 +360,7 @@ A partir do primeiro passo o firmware deixa de ser idêntico ao do upstream: a p
 
 ## 10. Licença e créditos
 
-GPL-3.0, como o SLOOP 3. Créditos: SLOOP 3 e SLOOP 2.8 (isod89), Felucca (Leo Kuroshita / Hügelton Instruments),
+GPL-3.0, como o SLOOP 3. **BAILÃO por Mulú e Heckinho** (D11). Créditos: SLOOP 3 e SLOOP 2.8 (isod89), Felucca (Leo Kuroshita / Hügelton Instruments),
 m-bootloader, M-Flasher e toolchain pi32v2 (Julius Vitkauskas), BAILE (arrastão / Mulú — batidas, cores e ideias;
 samples e arte só com autorização), samples CC0 do SLOOP (VCSL, VSCO-2, Sonic Pi), fonte Terminus (OFL).
 
@@ -350,6 +368,6 @@ samples e arte só com autorização), samples CC0 do SLOOP (VCSL, VSCO-2, Sonic
 
 1. Criar o fork `bailao-fm1` no GitHub (D9), commitar a fase 0 e fazer o push: o CI roda o gêmeo.
 2. Fase 1 começando pela D10 (abrir espaço).
-3. Pedir ao Mulú (via arrastão) autorização por escrito para os samples e a arte — mesmo que a gente comece com
-   síntese, ter o "sim" abre o plano B.
+3. Conversar com o Mulú (via arrastão): topa assinar **"BAILÃO por Mulú e Heckinho"** (D11)? E autoriza por
+   escrito os samples e a arte? Mesmo que a gente comece com síntese, ter o "sim" abre o plano B.
 4. Achar um músico de funk para validar as batidas e os BPMs da tabela 4.3.

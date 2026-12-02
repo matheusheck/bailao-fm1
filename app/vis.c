@@ -6,8 +6,13 @@
 #include "gfx.h"
 #include "ui.h"
 #include "../engine/engine.h"
+#include "bailao.h"
 
+#if BAILAO_PAREDAO
+const char *const vis_name[VIS_N] = { "OSCILLOSCOPE", "PAREDÃO", "WIRES", "VU METERS", "SPECTRUM", "LCD" };
+#else
 const char *const vis_name[VIS_N] = { "OSCILLOSCOPE", "SLOOP", "WIRES", "VU METERS", "SPECTRUM", "LCD" };
+#endif
 enum { VS_SCOPE, VS_SLOOP, VS_WIRES, VS_VU, VS_SPEC, VS_LCD };
 /* (3.3.6) a style kept by 3.0 to 3.3.5 (twelve): its place now, the oscilloscope for the six taken out */
 const uint8_t vis_from12[12] = { VS_SCOPE, VS_SPEC, VS_SCOPE, VS_SCOPE, VS_VU, VS_SCOPE, VS_SCOPE, VS_LCD, VS_SCOPE, VS_SCOPE, VS_WIRES, VS_SLOOP };
@@ -200,6 +205,7 @@ static void wires(void)
             gfx_line(px, py, x, y, I.col[i]); gfx_line(px, py + 16, x, y + 16, gfx_mix(BG, I.col[i], 12)); px = x; py = y; }
     }
 }
+#if !BAILAO_PAREDAO
 /* ---------------------------------------------------------------- the SLOOP logo (Sam's: assets/logo of SLOOP), drawn
  * in its style (flat shapes, white strokes, a dial round them) as a truer sloop (3.1.6, Sam's choice): a mainsail of
  * five curved bands for SLOOP 3's five tracks in their colours, a curved jib, a boom, a hull with a pointed bow; the word "sloop" from the long logo's strokes. Anti-aliased by the
@@ -339,13 +345,120 @@ static void sloop(void)
     for (int x = 40; x < 200; x += 4) { int y = 196 + (isin(x * 7 + (int)(t * 30.0f)) * (2 + (int)(a * 4.0f)) >> 15); gfx_fill(x, y, 4, 3, gfx_mix(BG, I.col[0], 14)); }
     logo(&T, 1.0f, (float)M->mix * (1.0f / 255.0f), gfx_mix(BG, LW, 6), 1.0f, reach, bc, 1.0f, 1.0f, sh, dy);
 }
+#endif
 /* the start: the logo drawn in, the word "sloop" written, the version (vis_splash_draw for ms since the start) */
 static uint32_t SPL_MS; static const char *SPL_VER; static uint16_t SPL_COL[5];
 void vis_splash(uint32_t ms, const char *ver, const uint16_t *col) { SPL_MS = ms; SPL_VER = ver; for (int k = 0; k < 5; k++) SPL_COL[k] = col[k]; }
 static float ease(float x) { x = x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x; return 1.0f - (1.0f - x) * (1.0f - x) * (1.0f - x); }
 static float back(float x) { x = x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x; float c = 1.7f; return 1.0f + (c + 1.0f) * (x - 1.0f) * (x - 1.0f) * (x - 1.0f) + c * (x - 1.0f) * (x - 1.0f); }
+#if BAILAO_PAREDAO
+/* ---------------------------------------------------------------- (BAILÃO) o paredão: a abertura e o estilo PAREDÃO
+ * Um paredão de som em 5 colunas (as trilhas como a tela mostra: 1 2 3 4 e a bateria, nas cores delas), 3 caixas
+ * cada: o sub embaixo, o médio (dois cones) no meio, a corneta em cima; no alto, o letreiro BAILÃO com LEDs em volta
+ * e a assinatura (app/bailao.h, D11). Só retângulos, discos e texto: o mesmo desenho em qualquer azulejo
+ * (tests/ui_shots.c confere), sem nada guardado entre um quadro e outro. */
+#define PR_AMARELO RGB(255, 210, 78)
+#define PR_ROSA RGB(255, 78, 137)
+#define PR_CREME RGB(255, 247, 230)
+#define PR_CAIXA RGB(34, 29, 25)
+#define PR_FUNDO RGB(14, 12, 10)
+#define PR_X0 8                                         /* a primeira coluna; 5 colunas de PR_COL */
+#define PR_COL 45
+#define PR_CHAO 228                                     /* o pé do paredão */
+static const uint8_t PR_ALT[3] = { 58, 46, 29 };        /* sub, médio, corneta */
+/* uma caixa (tipo 0 sub, 1 médio, 2 corneta) com a borda na cor da trilha; cone 0..1: quanto o cone empurra;
+ * brilho 0..1: a nota que acende */
+static void pr_caixa(int x, int y, int w, int h, int tipo, uint16_t cor, float cone, float brilho)
+{
+    if (!gfx_visible(x, y, w, h)) return;
+    gfx_rfill(x, y, w, h, 3, PR_CAIXA);
+    gfx_rframe(x, y, w, h, 3, 2, cor);
+    uint16_t aro = gfx_mix(PR_CAIXA, cor, 12u + (unsigned)(brilho * 20.0f));
+    if (tipo == 2) {                                    /* a corneta: a boca e a garganta, que acende */
+        gfx_rfill(x + 5, y + 6, w - 10, h - 12, 4, gfx_mix(PR_CAIXA, cor, 7));
+        gfx_rfill(x + w / 2 - 7, y + h / 2 - 3, 14, 6, 2, brilho > 0.05f ? gfx_mix(aro, PR_CREME, (unsigned)(brilho * 26.0f)) : aro);
+        return;
+    }
+    int n = tipo == 0 ? 1 : 2, r = tipo == 0 ? 17 : 9, emp = (int)(cone * (tipo == 0 ? 3.0f : 2.0f) + 0.5f);
+    for (int k = 0; k < n; k++) {
+        int cx = x + w / 2, cy = n == 1 ? y + h / 2 : y + h / 4 + k * h / 2 + (k ? 0 : 1);
+        gfx_disc(cx, cy, r, aro);                       /* a suspensão */
+        gfx_disc(cx, cy, r * 3 / 4 + emp, gfx_mix(PR_FUNDO, cor, 5));   /* o cone, que empurra */
+        gfx_disc(cx, cy, r / 3 + emp, brilho > 0.05f ? gfx_mix(cor, PR_CREME, (unsigned)(brilho * 24.0f)) : cor);   /* a calota */
+    }
+}
+/* o paredão; monta < 0: montado; senão os segundos da montagem (as linhas sobem de baixo, cada coluna um pouco
+ * depois da outra, com um quique) */
+static void pr_paredao(float monta, const uint16_t *cor, const float *cone, const float *brilho)
+{
+    if (gfx_visible(4, PR_CHAO + 2, 232, 3)) gfx_fill(4, PR_CHAO + 2, 232, 3, gfx_mix(PR_FUNDO, PR_CREME, 5));
+    int y = PR_CHAO;
+    for (int l = 0; l < 3; l++) {
+        y -= PR_ALT[l] + (l ? 2 : 0);
+        for (int c = 0; c < 5; c++) {
+            float s = monta < 0.0f ? 1.0f : back((monta - 0.22f * (float)l - 0.05f * (float)c) / 0.42f);
+            if (s <= 0.0f) continue;
+            int yy = y + (int)((1.0f - s) * (float)(GFX_H - y));
+            pr_caixa(PR_X0 + c * PR_COL, yy, PR_COL - 4, PR_ALT[l], l, cor[c], cone[c], l == 2 ? brilho[c] : brilho[c] * 0.5f);
+        }
+    }
+}
+/* o letreiro: BAILÃO em neon (aceso 0..1), os LEDs em volta correndo (passo: qual acende; leds 0..1), a
+ * assinatura embaixo (assina 0..1) */
+static void pr_letreiro(float aceso, float leds, uint32_t passo, float assina)
+{
+    if (gfx_visible(14, 4, 212, 48)) {
+        gfx_rfill(14, 4, 212, 48, 8, PR_CAIXA);
+        for (int i = 0; i < 18; i++) for (int lado = 0; lado < 2; lado++) {   /* 18 em cima, 18 embaixo */
+            int on = leds > 0.0f && (uint32_t)(i + (lado ? 0 : 9)) % 3u == passo % 3u;
+            uint16_t c = (i + lado) & 1 ? PR_ROSA : PR_AMARELO;
+            gfx_disc(24 + i * 11, lado ? 47 : 9, 2, on ? gfx_mix(PR_CAIXA, c, (unsigned)(leds * 32.0f)) : gfx_mix(PR_CAIXA, c, 6));
+        }
+        if (aceso > 0.0f) {
+            gfx_text_c(&font_l, 122, 17, "BAILÃO", gfx_mix(PR_CAIXA, PR_ROSA, (unsigned)(aceso * 32.0f)));
+            gfx_text_c(&font_l, 120, 15, "BAILÃO", gfx_mix(PR_CAIXA, PR_AMARELO, (unsigned)(aceso * 32.0f)));
+        } else gfx_text_c(&font_l, 120, 15, "BAILÃO", gfx_mix(PR_CAIXA, PR_AMARELO, 4));
+    }
+    if (assina > 0.0f && gfx_visible(0, 56, GFX_W, 30)) {
+        uint16_t c = gfx_mix(PR_FUNDO, PR_CREME, (unsigned)(assina * 32.0f));
+        gfx_text_c(&font_s, 120, 57, BAILAO_ASSINATURA, c);
+        gfx_text_c(&font_s, 120, 73, BAILAO_ASSINATURA_2, gfx_mix(PR_FUNDO, c, 22));
+    }
+}
+/* o neon acendendo: pisca duas vezes antes de firmar */
+static float pr_neon(float t)
+{
+    if (t < 1.30f) return 0.0f;
+    if (t < 1.36f) return 1.0f;
+    if (t < 1.46f) return 0.15f;
+    if (t < 1.52f) return 0.8f;
+    if (t < 1.58f) return 0.3f;
+    return ease((t - 1.58f) / 0.15f);
+}
+/* um golpe que começou em t0: 1 na hora, 0 depois de dura */
+static float pr_golpe(float t, float t0, float dura) { float d = t - t0; return d < 0.0f || d > dura ? 0.0f : 1.0f - d / dura; }
+static void paredao(void)                               /* o estilo PAREDÃO: o paredão vivo */
+{
+    float cone[5], brilho[5];
+    for (int k = 0; k < 5; k++) { cone[k] = (float)M->lv[k] * (1.0f / 255.0f); brilho[k] = (float)M->fl[k] * (1.0f / 255.0f); }
+    pr_letreiro(1.0f, 1.0f, I.beats256 >> 6, 1.0f);
+    pr_paredao(-1.0f, I.col, cone, brilho);
+}
+#endif
 void vis_splash_draw(void)
 {
+#if BAILAO_PAREDAO
+    /* (BAILÃO) a abertura: as caixas sobem (0 a 1,2 s), os cones dão o bumbo do Tamborzão (passos 1, 7 e 11 a
+     * 130 BPM, de 1,15 s) e as cornetas o ataque (1, 5, 9, 13), o neon acende (1,3 s), os LEDs correm, a assinatura */
+    gfx_fill(0, 0, GFX_W, GFX_H, PR_FUNDO);
+    float t = (float)SPL_MS * 0.001f, semi = 60.0f / 130.0f / 4.0f, cone[5], brilho[5];
+    float bumbo = pr_golpe(t, 1.15f, 0.2f) + pr_golpe(t, 1.15f + 6.0f * semi, 0.2f) + pr_golpe(t, 1.15f + 10.0f * semi, 0.2f);
+    float ataque = 0.0f; for (int p = 0; p < 4; p++) ataque += pr_golpe(t, 1.15f + 4.0f * (float)p * semi, 0.15f);
+    for (int k = 0; k < 5; k++) { cone[k] = bumbo; brilho[k] = ataque; }
+    pr_letreiro(pr_neon(t), ease((t - 1.5f) / 0.3f), (uint32_t)(t * 12.0f), ease((t - 1.9f) / 0.3f));
+    pr_paredao(t, SPL_COL, cone, brilho);
+    (void)SPL_VER;
+#else
     gfx_fill(0, 0, GFX_W, GFX_H, 0);
     float t = (float)SPL_MS * 0.001f, reach[5]; uint16_t bc[5];
     for (int k = 0; k < 5; k++) { reach[k] = back((t - 0.55f - 0.1f * (float)k) / 0.35f); bc[k] = SPL_COL[k];
@@ -354,6 +467,7 @@ void vis_splash_draw(void)
     logo(&T, ease(t / 0.7f), 1.0f, gfx_mix(0, LW, 6), ease((t - 0.25f) / 0.4f), reach, bc, ease((t - 1.05f) / 0.4f), ease((t - 0.15f) / 0.35f), 0.0f, 0.0f);
     word(120.0f - 443.0f * 0.36f, 132.0f, 0.36f, (t - 1.0f) / 0.7f, LW);
     if (SPL_VER && t > 1.6f) gfx_text_c(&font_s, 120, 222, SPL_VER, gfx_mix(0, RGB(150, 150, 160), (unsigned)(t > 2.0f ? 32.0f : (t - 1.6f) * 80.0f)));
+#endif
 }
 void vis_draw(void)
 {
@@ -361,7 +475,12 @@ void vis_draw(void)
     if (!M || M->magic != MAGIC) return;
     switch (I.style) {
     case VS_SCOPE: scope(); break; case VS_SPEC: spectrum(); break; case VS_VU: vu(); break;
-    case VS_LCD: lcd(); break; case VS_WIRES: wires(); break; default: sloop(); break;
+    case VS_LCD: lcd(); break; case VS_WIRES: wires(); break;
+#if BAILAO_PAREDAO
+    default: paredao(); break;                          /* (BAILÃO) */
+#else
+    default: sloop(); break;
+#endif
     }
     if (I.name && gfx_visible(20, 2, 200, 26)) {
         gfx_rfill(20, 2, 200, 24, 8, ui_pal.panel2);

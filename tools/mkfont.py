@@ -5,12 +5,19 @@
 #   tools/mkfont.py OUT.c
 import sys
 from PIL import Image, ImageDraw, ImageFont
-FONT = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
+import os
+# (BAILÃO) a Inter Bold de onde vier: INTER_BOLD=/caminho/Inter-Bold.otf (a 4.0 do rsms/inter refaz os glifos do
+# SLOOP 3 iguais; só 3 avanços mudam 1 px, arredondamento do Pillow/FreeType)
+FONT = os.environ.get('INTER_BOLD', '/usr/share/fonts/opentype/inter/Inter-Bold.otf')
 # ASCII 32..95, then the accented capitals French needs (ui text is UTF-8: gfx.c maps them to these codes)
-CHARS = [chr(c) for c in range(32, 96)] + ['É', 'È', 'À', 'Ç', 'Ê', '→', '·'] + list('mbdisu')   # (chord names: Dm, Bdim, Csus)
-SIZES = [('font_s', 18, 2, set(c for c in CHARS if c not in 'ÉÈÀÇÊ')),   # (4.0.1: 2 bits, as the others: the room before the sample bank)
-         ('font_m', 24, 2, set([chr(c) for c in range(32, 96) if chr(c) not in '!"$&*;@[\\]^_'] + ['·', '→'])),   # (4.0.1: values, messages: no accents, small letters, rare signs)
-         ('font_l', 34, 2, set('0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ.:-/%+#·'))]   # (4.0.1: no accents: the interface is in English)
+# (BAILÃO) e no fim as maiúsculas acentuadas que o português pede além dessas (app/gfx.c, glyph_of: 77..84)
+ACENTOS_PT = ['Á', 'Â', 'Ã', 'Í', 'Ó', 'Ô', 'Õ', 'Ú']
+CHARS = [chr(c) for c in range(32, 96)] + ['É', 'È', 'À', 'Ç', 'Ê', '→', '·'] + list('mbdisu') + ACENTOS_PT   # (chord names: Dm, Bdim, Csus)
+# (BAILÃO) a tela é em português: os acentos voltam aos três tamanhos (o È não, o português não usa)
+PT = set('ÁÂÃÀÇÉÊÍÓÔÕÚ')
+SIZES = [('font_s', 18, 2, set(c for c in CHARS if c != 'È')),   # (4.0.1: 2 bits, as the others: the room before the sample bank)
+         ('font_m', 24, 2, set([chr(c) for c in range(32, 96) if chr(c) not in '!"$&*;@[\\]^_'] + ['·', '→']) | PT),   # (4.0.1: values, messages: small letters, rare signs out)
+         ('font_l', 34, 2, set('0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ.:-/%+#·') | PT)]   # (4.0.1: digits and capitals)
 
 def build(name, px, bpp, subset):
     f = ImageFont.truetype(FONT, px)

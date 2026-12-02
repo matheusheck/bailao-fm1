@@ -18,8 +18,9 @@
 /* SLOOP 2.8.5's: the screen in five steps of one colour (MONO by default) on black, white the accent, its greys for the
  * tiles and the dials, the tracks' colours in three strengths */
 ui_palette ui_pal = { 0, RGB(40, 40, 40), RGB(80, 80, 80), RGB(40, 40, 40), RGB(226, 226, 226), RGB(130, 130, 130) };
-const char *const ui_theme_name[UI_NTHEMES] = { "MONO", "GREEN", "AMBER", "CYAN", "RED", "SOFT" };
+const char *const ui_theme_name[UI_NTHEMES] = { "BAILÃO", "MONO", "VERDE", "ÂMBAR", "CIANO", "VERMELHO", "SUAVE" };
 static const uint16_t PAL5[UI_NTHEMES][5] = {
+    { RGB(58, 47, 38), RGB(94, 74, 59), RGB(156, 131, 112), RGB(216, 194, 174), RGB(255, 247, 230) },   /* (BAILÃO: o creme do BAILE) */
     { RGB(40, 40, 40), RGB(80, 80, 80), RGB(130, 130, 130), RGB(186, 186, 186), RGB(226, 226, 226) },
     { RGB(0, 40, 12), RGB(0, 84, 30), RGB(16, 140, 54), RGB(56, 200, 92), RGB(120, 255, 146) },
     { RGB(60, 26, 0), RGB(110, 50, 0), RGB(170, 82, 0), RGB(225, 120, 8), RGB(255, 166, 40) },
@@ -27,12 +28,23 @@ static const uint16_t PAL5[UI_NTHEMES][5] = {
     { RGB(52, 8, 8), RGB(100, 18, 14), RGB(170, 36, 26), RGB(226, 64, 48), RGB(255, 112, 92) },
     { RGB(36, 36, 44), RGB(70, 70, 84), RGB(120, 120, 140), RGB(176, 176, 196), RGB(220, 220, 236) } };
 static uint16_t P[5] = { RGB(40, 40, 40), RGB(80, 80, 80), RGB(130, 130, 130), RGB(186, 186, 186), RGB(226, 226, 226) };
+/* (BAILÃO) o tema BAILÃO: o fundo do site do BAILE, as trilhas e os knobs nas cores dele */
+#define FUNDO_BAILAO RGB(23, 20, 16)
+const uint16_t ui_cores_trilhas_bailao[5] = { RGB(138, 77, 255), RGB(0, 255, 255), RGB(255, 78, 137), RGB(255, 227, 0), RGB(239, 122, 60) };
+static const uint16_t KNOBS_SLOOP[4] = { RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26) };
+static const uint16_t KNOBS_BAILAO[4] = { RGB(138, 77, 255), RGB(0, 255, 255), RGB(255, 78, 137), RGB(239, 122, 60) };
 void ui_theme_own(const uint16_t c[5], uint16_t bg)
 {
     for (int k = 0; k < 5; k++) P[k] = c[k];
     ui_pal.bg = bg; ui_pal.line = c[0]; ui_pal.panel = c[0]; ui_pal.panel2 = c[1]; ui_pal.dim = c[2]; ui_pal.txt = c[4];
+    for (int k = 0; k < 4; k++) ui_knob_col[k] = KNOBS_SLOOP[k];
 }
-void ui_theme(int i) { ui_theme_own(PAL5[i >= 0 && i < UI_NTHEMES ? i : 0], 0); }
+void ui_theme(int i)
+{
+    if (i < 0 || i >= UI_NTHEMES) i = UI_TEMA_BAILAO;
+    ui_theme_own(PAL5[i], i == UI_TEMA_BAILAO ? FUNDO_BAILAO : 0);
+    if (i == UI_TEMA_BAILAO) for (int k = 0; k < 4; k++) ui_knob_col[k] = KNOBS_BAILAO[k];
+}
 #define BG      ui_pal.bg
 #define C_LINE  P[0]                       /* rules, separators */
 #define C_DIM   P[1]                       /* inactive, empty steps, units */
@@ -52,7 +64,7 @@ static uint16_t G(int k)                   /* the greys of the tiles: 1 tiles, 2
 #define G3 G(3)
 #define G4 G(4)
 /* the knobs' colours, SLOOP 2.8.5's (the colours of tracks 1 .. 4) */
-const uint16_t ui_knob_col[4] = { RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26) };
+uint16_t ui_knob_col[4] = { RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26) };   /* (BAILÃO: o tema escolhe, ui_theme) */
 static uint16_t scale565(uint16_t c, int num, int den)
 {
     int r = (c >> 11) & 31, g = (c >> 5) & 63, b = c & 31;
