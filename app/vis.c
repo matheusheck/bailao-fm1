@@ -9,9 +9,9 @@
 #include "bailao.h"
 
 #if BAILAO_PAREDAO
-const char *const vis_name[VIS_N] = { "OSCILLOSCOPE", "PAREDÃO", "WIRES", "VU METERS", "SPECTRUM", "LCD" };
+const char *const vis_name[VIS_N] = { "OSCILOSCÓPIO", "PAREDÃO", "CORDAS", "MEDIDORES VU", "ESPECTRO", "LCD" };
 #else
-const char *const vis_name[VIS_N] = { "OSCILLOSCOPE", "SLOOP", "WIRES", "VU METERS", "SPECTRUM", "LCD" };
+const char *const vis_name[VIS_N] = { "OSCILOSCÓPIO", "SLOOP", "CORDAS", "MEDIDORES VU", "ESPECTRO", "LCD" };
 #endif
 enum { VS_SCOPE, VS_SLOOP, VS_WIRES, VS_VU, VS_SPEC, VS_LCD };
 /* (3.3.6) a style kept by 3.0 to 3.3.5 (twelve): its place now, the oscilloscope for the six taken out */

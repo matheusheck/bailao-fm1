@@ -2,10 +2,10 @@
  * The key, scales and chords (harmony.h). Written for this project, after the behaviour SLOOP's guide describes. */
 #include "harmony.h"
 
-const char *const harm_scale_name[SCALE_N] = { "CHR", "MAJ", "MIN", "DOR", "MIX", "PEN", "MPEN", "HARM", "PHRY", "LYD",
-                                               "LOC", "MEL", "BLUES", "WHOLE", "DIMHW", "DIMWH" };
-const char *const harm_keys_name[KEYS_N] = { "OFF", "SNAP", "WHITE" };
-const char *const harm_chord_name[CH_N] = { "OFF", "TRIAD", "7TH", "9TH", "SUS4", "POWER" };
+const char *const harm_scale_name[SCALE_N] = { "CROM", "MAIOR", "MENOR", "DÓRICO", "MIX", "PENTA", "PENTA M", "HARMÔN", "FRÍGIO", "LÍDIO",
+                                               "LÓCRIO", "MELÓD", "BLUES", "TONS", "DIMHW", "DIMWH" };
+const char *const harm_keys_name[KEYS_N] = { "DESL", "AJUSTA", "BRANCAS" };
+const char *const harm_chord_name[CH_N] = { "DESL", "TRÍADE", "SÉTIMA", "NONA", "SUS4", "QUINTA" };
 const char *const harm_note_name[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
 /* each scale's steps from its root, in semitones */

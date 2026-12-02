@@ -238,8 +238,14 @@ idêntico ao do upstream. **✅ Fase 0 pronta.**
   - [ ] Passo 3, sets de samples: só se faltar espaço.
 - [x] Fonte com os 12 acentos do português (Á Â Ã À Ç É Ê Í Ó Ô Õ Ú) nos três tamanhos (`tools/mkfont.py`,
       `app/gfx.c`). A Inter 4.0 refaz os glifos do SLOOP 3 iguais (só 3 avanços mudam 1 px). Custo: +4 KB.
-- [ ] Todos os textos de tela em pt-BR + teste de "cabe no campo" + teste de "sem inglês". (Já em português: os
-      nomes dos temas e o estilo PAREDÃO.)
+- [x] Textos de tela em pt-BR pela tabela `ferramentas/textos_tela.tsv` + `ferramentas/textos.py` (aplicar,
+      checar, mostrar): 1.033 textos trocados em `fw/main.c`, `app/ui.c`, `app/vis.c`, `app/engdesc.c`,
+      `app/harmony.c`, `app/preset_data.c` (categorias), `engine/drumkits.c` (nomes de kit) e, iguais, no que o
+      gêmeo e o `ui_shots` esperam. `checar` (no CI) reprova texto que estoura título, status, subtítulo, nome de
+      página, ladrilho ou knob; os `put_s` em buffer local foram revisados à mão (um estouro achado e corrigido).
+      Sentidos duplos trocados à mão: "OPEN" (abrir projeto), "LOW/MID/HIGH" (brilho das luzes), "BARS" (barras
+      do órgão). **Falta**: os nomes dos 153 presets e os estilos dos kits (vão junto com os sons e kits
+      brasileiros na fase 2); `mostrar` mede o que sobra.
 - [x] Tema BAILÃO como padrão (`app/ui.c`: fundo `#171410`, degradê creme, trilhas e knobs nas cores do BAILE; os 6
       temas do SLOOP 3 continuam, agora VERDE, ÂMBAR, CIANO, VERMELHO, SUAVE). As capturas do `make test` saem nele.
 - [x] Abertura do paredão e visualizador PAREDÃO (`app/vis.c`, `BAILAO_PAREDAO`); o código do barco ficou desligado
@@ -248,9 +254,12 @@ idêntico ao do upstream. **✅ Fase 0 pronta.**
 - [x] Assinatura de dados própria (D5): projeto `BLA1`, sons do usuário `BLS1` (`app/store.c`); leitura das betas
       3.0–3.3.4 do SLOOP 3 desligada.
 
-Estado em 02/12/2026, branch `fase-1`: `make test` e firmware passam no Mac, folga do firmware **7.688 bytes**. O
-gêmeo ainda não rodou estas mudanças (só roda no CI: precisa de push); já ajustei a única expectativa dele que mudava
-(o nome do estilo PAREDÃO, `host/twin.c`). Não testado no FM-1.
+Estado em 02/12/2026, branch `fase-1` (`39cd8fb`): `make test` e firmware passam no Mac, folga do firmware
+**7.688 bytes**; **CI verde**, gêmeo com 94 linhas `ok` e 0 falhas. Não testado no FM-1.
+
+Depois da tradução (ainda sem commit): `make test`, firmware e `textos.py checar` passam no Mac; folga do firmware
+**7.376 bytes** (o português custou ~310 bytes). O gêmeo ainda não rodou a tradução: ele confere muitas mensagens
+da tela, então é o CI que vai dizer se alguma expectativa dele ficou para trás.
 - [ ] Página instaladora só em pt-BR.
 - [ ] `LEIAME.md`, `docs/GUIA.md`, `docs/DIAGRAMA-DE-USO.md` v1 (com as telas reais).
 

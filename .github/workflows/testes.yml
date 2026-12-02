@@ -26,6 +26,8 @@ jobs:
         run: EDITOR_E2E=0 INSTALLER_E2E=0 sh fw/build.sh
       - name: dicionário (só mostra)
         run: python3 ferramentas/traduzir.py mostrar
+      - name: textos da tela (cabem no campo; o que ainda está em inglês)
+        run: python3 ferramentas/textos.py checar && python3 ferramentas/textos.py mostrar
       - name: gêmeo de PC
         run: make twin
       - name: guardar o firmware

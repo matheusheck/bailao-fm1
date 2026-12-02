@@ -178,7 +178,7 @@ static void te_header(const ui_view *v, const char *title, uint16_t tc)
     ts(4 + wl(b) + 4, 20, "BPM", G3);
     play_icon(104, 6, v->playing);
     if (v->playing) { char *p = put_u(b, v->bar); *p++ = '.'; *put_u(p, v->beat) = 0; ts(122, 5, b, WHITE); }
-    else ts(122, 5, v->status[0] == 'S' && v->status[1] == ' ' ? "SONG" : "LOOP", G3);
+    else ts(122, 5, v->status[0] == 'S' && v->status[1] == ' ' ? "MÚSICA" : "LOOP", G3);
     for (int k = 0; k < 4; k++) rect(104 + k * 9, 26, 7, 7, v->playing && v->beat == k + 1 ? (k ? WHITE : TE_RED) : G2);
     if (v->recording || v->armed) {
         disc(224, 12, 8, v->recording || v->blink ? TE_RED : dimc(TE_RED));
@@ -404,7 +404,7 @@ static void long_info(const char *s)
 static void page_frame(const ui_view *v)
 {
     const char *msg = v->toast ? v->toast : v->info;
-    if (v->saving) msg = "SAVING";
+    if (v->saving) msg = "SALVANDO";
     draw_head(v, msg, v->toast && v->toast_kind);
     uint16_t c = tcol(v);
     columns(v);
@@ -427,8 +427,8 @@ static void page_frame(const ui_view *v)
     case UI_SOON:
         if (gfx_visible(0, Y_GRAPH, GFX_W, H_GRAPH)) {
             char b[40];
-            tsc(120, Y_GRAPH + 50, v->sub[0] ? cut(b, v->sub, 29, 236) : "DRUM TRACK", C_HI);
-            tsc(120, Y_GRAPH + 76, "SEQ  TRACKS  GLO", C_DIM);
+            tsc(120, Y_GRAPH + 50, v->sub[0] ? cut(b, v->sub, 29, 236) : "TRILHA BATERIA", C_HI);
+            tsc(120, Y_GRAPH + 76, "SEQ  TRILHAS  GLO", C_DIM);
         }
         break;
     default: graph_big(v); break;
@@ -456,7 +456,7 @@ static void page_tracks(const ui_view *v)
         if (34 + ws(b) + 6 + ws(e) < 196) ts(34 + ws(b) + 6, y + (big ? 1 : 0), e, sel ? col : G3);
         if (v->rec[i]) { rect(200, y + 2, 36, 15, TE_RED); ts(206, y + 1, "REC", WHITE); }
         else if (v->solo[i]) { rect(200, y + 2, 36, 15, WHITE); ts(202, y + 1, "SOLO", RGB(0, 0, 0)); }
-        else if (v->mute[i]) ts(204, y + 1, "MUTE", G3);
+        else if (v->mute[i]) ts(204, y + 1, "MUDO", G3);
         for (int j = 0; j < 16; j++) {
             uint8_t f = v->cells[i][j];
             int x = 34 + j * 10;
@@ -477,15 +477,15 @@ static void page_drums(const ui_view *v)
 {
     uint16_t dc = tcol(v);
     char b[24];
-    te_header(v, "DRUMS", dc);
+    te_header(v, "BATERIA", dc);
     int page = v->page == UI_DRUMS ? 0 : v->dpage ? v->dpage : 1;
     if (gfx_visible(0, 40, GFX_W, 44)) {
         rect(2, 44, 34, 34, dc);
         tsc(19, 53, "KIT", RGB(0, 0, 0));
-        { const char *kn = v->sound[v->trk] ? v->sound[v->trk] : "DRUMS"; cut(b, kn, 12, 140); if (wl(b) <= 140) tl(44, 46, b, WHITE); else if (wm(b) <= 140) tm(44, 52, b, WHITE); else ts(44, 54, b, WHITE); }
-        ts(194, 41, "GRID", page == 0 ? WHITE : G3);
+        { const char *kn = v->sound[v->trk] ? v->sound[v->trk] : "BATERIA"; cut(b, kn, 12, 140); if (wl(b) <= 140) tl(44, 46, b, WHITE); else if (wm(b) <= 140) tm(44, 52, b, WHITE); else ts(44, 54, b, WHITE); }
+        ts(194, 41, "GRADE", page == 0 ? WHITE : G3);
         ts(194, 55, "KIT", page == 1 ? WHITE : G3);
-        ts(194, 69, "SOUND", page == 2 ? WHITE : G3);
+        ts(194, 69, "SOM", page == 2 ? WHITE : G3);
         rect(188, 45 + page * 14, 3, 9, dc);
     }
     if (gfx_visible(0, 84, GFX_W, 100)) {               /* KIT, SOUND: the 16 pads, lit on each hit (the GRID: page_drums3) */
@@ -519,7 +519,7 @@ static void rec_rows(const ui_view *v, int y0)
 }
 static void page_rec(const ui_view *v)
 {
-    static const char *const TT[5] = { "REC READY", "REC READY", "REC READY", "COUNT-IN", "FREE TAKE" };
+    static const char *const TT[5] = { "REC PRONTO", "REC PRONTO", "REC PRONTO", "CONTAGEM", "TOQUE LIVRE" };
     te_header(v, TT[v->rec_kind % 5], TE_RED);
     char b[24];
     if (v->rec_kind == 4) {                              /* a free take: its seconds, the loop it would make */
@@ -532,25 +532,25 @@ static void page_rec(const ui_view *v)
             if (v->take_bars) {
                 *put_u(b, v->take_bars) = 0;
                 tl(146, 46, b, tcol(v));
-                ts(146 + wl(b) + 6, 60, v->take_bars == 1 ? "BAR" : "BARS", G3);
+                ts(146 + wl(b) + 6, 60, v->take_bars == 1 ? "COMP" : "COMP", G3);
                 *put_u(b, v->take_bpm) = 0;
                 int x = ts(146, 84, b, WHITE); ts(x + 4, 84, "BPM", G3);
             } else tl(146, 46, "-", G3);
-            tsc(120, 122, "PRESS REC ON THE 1", TE_RED);
+            tsc(120, 122, "APERTE REC NO 1", TE_RED);
         }
         rec_rows(v, 148);
-        if (gfx_visible(0, 224, GFX_W, 16)) { ts(4, 224, "REC: CLOSE", G3); tsr(236, 224, "PLAY: DROP", G3); }
+        if (gfx_visible(0, 224, GFX_W, 16)) { ts(4, 224, "REC: FECHA", G3); tsr(236, 224, "PLAY: DESCARTA", G3); }
         return;
     }
     if (gfx_visible(0, 42, GFX_W, 64)) {
-        static const char *const L1[3] = { "PLAY FREELY", "PLAY A NOTE", "PRESS PLAY" };
-        static const char *const L2[3] = { "THEN REC ON THE 1", "IT STARTS THE LOOP", "4 CLICKS, THEN REC" };
-        static const char *const L3[3] = { "THE TEMPO FOLLOWS", "PLAY: GO  REC: OFF", "REC: CANCEL" };
+        static const char *const L1[3] = { "TOQUE LIVRE", "TOQUE UMA NOTA", "APERTE PLAY" };
+        static const char *const L2[3] = { "E REC NO 1", "ELA COMEÇA O LOOP", "4 CLIQUES E GRAVA" };
+        static const char *const L3[3] = { "O TEMPO SEGUE", "PLAY: VAI  REC: DESL", "REC: CANCELA" };
         if (v->rec_kind == 3) {
             b[0] = (char)('0' + v->count_n % 10); b[1] = 0; tl(100, 58, b, WHITE);
             disc(60, 73, 12, TE_RED);
-            ts(144, 56, "COUNT-IN", G4);
-            ts(144, 76, "REC: CANCEL", G3);
+            ts(144, 56, "CONTAGEM", G4);
+            ts(144, 76, "REC: CANCELA", G3);
         } else {
             int m = v->rec_kind % 3;
             disc(28, 72, 18, v->blink ? TE_RED : dimc(ui_knob_col[3]));
@@ -573,7 +573,7 @@ static void layer_title(const ui_view *v)
     int x = tl(4, 2, v->title, col);
     const char *sub = v->toast ? v->toast : v->info ? v->info : v->sub;
     uint16_t sc = v->toast ? (v->toast_kind ? TE_RED : WHITE) : v->info ? WHITE : G3;
-    int lw = ws("LOCK") + 8;                             /* (4.0.2, Sam: PUNCH's FADE beside the title, seen locked too;
+    int lw = ws("TRAVA") + 8;                             /* (4.0.2, Sam: PUNCH's FADE beside the title, seen locked too;
                                                             the LOCK on the top line only, the line under it whole) */
     int room = 236 - (x + 10) - (v->locked && !v->head_r[0] ? 46 : 0);
     if (ws(sub) > room && !v->locked) room = 236 - (x + 10);
@@ -582,7 +582,7 @@ static void layer_title(const ui_view *v)
         cut(b, sub, 29, room > 0 ? room : 0);
         ts(x + 10, 18, b, sc);
     }
-    if (v->locked) { rect(236 - lw, 2, lw, 15, WHITE); ts(240 - lw, 2, "LOCK", RGB(0, 0, 0)); }
+    if (v->locked) { rect(236 - lw, 2, lw, 15, WHITE); ts(240 - lw, 2, "TRAVA", RGB(0, 0, 0)); }
     if (v->head_r[0]) ts(x + 10, 2, cut(b, v->head_r, 9, 236 - lw - 6 - (x + 10)), G3);
     rect(0, 38, 240, 1, G1);
 }
@@ -671,13 +671,13 @@ static void page_song(const ui_view *v)
             *put_u(b, r->num) = 0; ts(10, y + 4, b, sel ? WHITE : G3);
             b[0] = (char)('1' + r->pat); b[1] = 0;
             rect(50, y + 3, 22, 18, r->flags & SR_EMPTY ? G1 : tcol(v)); tsc(61, y + 4, b, r->flags & SR_EMPTY ? G3 : RGB(0, 0, 0));
-            char *p = put_u(b, r->bars); const char *u = r->bars == 1 ? " BAR" : " BARS"; while (*u) *p++ = *u++; *p = 0;
+            char *p = put_u(b, r->bars); const char *u = r->bars == 1 ? " COMP" : " COMP"; while (*u) *p++ = *u++; *p = 0;
             ts(84, y + 4, b, sel ? WHITE : G4);
             if (r->flags & SR_MIX) ts(170, y + 4, "MIX", G3);
-            if (r->flags & SR_MUTE) ts(200, y + 4, "OFF", TE_RED);
+            if (r->flags & SR_MUTE) ts(200, y + 4, "DESL", TE_RED);
             if (r->flags & SR_PLAY) { rect(2, y + 22, 236, 2, WHITE); }
         }
-        if (!v->sg_n) tsc(120, 100, "EMPTY: SAVE + 14, PLAY", G3);
+        if (!v->sg_n) tsc(120, 100, "VAZIO: SAVE + 14, PLAY", G3);
     }
     dials(v, 184, 0, 0);
 }
@@ -685,7 +685,7 @@ static void page_song(const ui_view *v)
 /* ---------------------------------------------------------------- the menu (HOME held), SLOOP 2.8.5's */
 static void page_menu(const ui_view *v)
 {
-    static const char *const MS[5] = { "SCREEN", "LIGHTS", "AUDIO", "SEQ", "SYSTEM" };
+    static const char *const MS[5] = { "TELA", "LUZES", "ÁUDIO", "SEQ", "SISTEMA" };
     int sec = v->dpage % 5;
     char b[24];
     if (gfx_visible(0, 0, GFX_W, 21)) {
@@ -712,7 +712,7 @@ static void page_menu(const ui_view *v)
         ts(xv + 6, y, cut(b, k->label, 22, 236 - xv - 6), cur ? WHITE : C_GRAY);
         if (k->value[0] && wl(k->value) <= 222) tl(14, y + 16, k->value, cur ? WHITE : C_HI);
         else if (k->value[0]) ts(14, y + 24, k->value, cur ? WHITE : C_HI);
-        else ts(14, y + 24, "TURN RIGHT", cur ? WHITE : C_DIM);
+        else ts(14, y + 24, "GIRE À DIREITA", cur ? WHITE : C_DIM);
     }
 }
 
@@ -886,7 +886,7 @@ static void page_drums3(const ui_view *v)
 {
     /* every sound of the kit, its 16 steps: the sound the keys write on in its colour, the others dim */
     if (gfx_visible(0, 0, GFX_W, 46)) {
-        gfx_text(&font_l, 4, 8, v->drum_sheet ? v->page_name : "DRUMS", v->col[v->trk]);
+        gfx_text(&font_l, 4, 8, v->drum_sheet ? v->page_name : "BATERIA", v->col[v->trk]);
         if (v->pad_names) gfx_text_r(&font_m, 236, 8 + font_l.cap - font_m.cap, v->pad_names[v->drum_sel & 15], TXT);
         gfx_fill(4, 41, 232, 1, LINE);
     }
@@ -987,8 +987,8 @@ static void saved_banner(const ui_view *v)
             gfx_line(30 * 16, 27 * 16 + d, 40 * 16, 37 * 16 + d, BG);
             gfx_line(40 * 16, 37 * 16 + d, 58 * 16, 15 * 16 + d, BG);
         }
-        tl(136 - wl("SAVED") / 2, 11, "SAVED", BG);
-    } else tl(120 - wl("SAVE FAILED") / 2, 11, "SAVE FAILED", WHITE);
+        tl(136 - wl("SALVO") / 2, 11, "SALVO", BG);
+    } else tl(120 - wl("ERRO AO SALVAR") / 2, 11, "ERRO AO SALVAR", WHITE);
 }
 
 void ui_draw(const ui_view *v)

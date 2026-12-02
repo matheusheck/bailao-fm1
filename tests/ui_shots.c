@@ -47,8 +47,8 @@ static void tile(ui_view *v, int i, const char *text, int style, int flags, uint
     snprintf(v->tile[i].text, sizeof v->tile[i].text, "%s", text); v->tile[i].style = (uint8_t)style; v->tile[i].flags = (uint8_t)flags; v->tile[i].col = col;
 }
 static const uint16_t C[5] = { RGB(138, 77, 255), RGB(0, 255, 255), RGB(255, 78, 137), RGB(255, 227, 0), RGB(239, 122, 60) };   /* (BAILÃO: as cores do tema BAILÃO, app/ui.c) */
-static const char *const PADS[16] = { "KICK", "KICK2", "SNARE", "CLAP", "HAT", "OPEN", "PEDAL", "RIM",
-                                      "SNR 2", "TOM L", "TOM H", "CRASH", "RIDE", "SHAKE", "CONGA", "BELL" };
+static const char *const PADS[16] = { "BUMBO", "BUMBO2", "CAIXA", "PALMA", "CHIMB", "ABERTO", "PEDAL", "ARO",
+                                      "CAIXA2", "TOM G", "TOM A", "PRATO", "COND", "GANZÁ", "CONGA", "AGOGÔ" };
 /* the visualiser: a made-up mix at 22 kHz (a kick on the beats, a bass, chords, hats, a little stereo) */
 static int8_t vring[2 * VIS_RING]; static uint8_t vmem[VIS_MEM];
 static double vsig(double t, int ch)
@@ -100,7 +100,7 @@ static void splash_shots(void)
 int main(void)
 {
     static const char *const S[5] = { "ROUND BASS", "SOFT PAD", "BRIGHT LEAD", "808", "WIDE PAD" };
-    static const char *const K[5] = { "ANALOG", "ANALOG", "ANALOG", "DRUMS", "ANALOG" };
+    static const char *const K[5] = { "ANALÓG", "ANALÓG", "ANALÓG", "BATERIA", "ANALÓG" };
     ui_theme(UI_TEMA_BAILAO);                             /* (BAILÃO: as telas no tema padrão) */
     ui_view v; memset(&v, 0, sizeof v);
     v.ntrk = 5; v.trk = 0; v.bpm = 92; v.playing = 1; v.bar = 2; v.beat = 4; v.blink = 1;
@@ -109,7 +109,7 @@ int main(void)
     static const char *const P[5] = { "x.xx.x.xx.x.x.x.", "x...............", "..x...x...x.x...", "x...x...x...x...", "x.......x......." };
     for (int t = 0; t < 5; t++) for (int i = 0; i < 16; i++) v.cells[t][i] = (uint8_t)((P[t][i] == 'x' ? UC_NOTE : 0) | (i == 6 ? UC_PLAY : 0));
     v.cells[0][5] |= UC_LOCK; v.mute[4] = 1; v.solo[2] = 0; v.edited[1] = 1;
-    knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "LEVEL", "81", 81, 0); knob(&v, 2, "STEPS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
+    knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "NÍVEL", "81", 81, 0); knob(&v, 2, "PASSOS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
     v.batt = 72;                                   /* (3.3.6) the battery's line along the bottom */
     v.page = UI_TRACKS; shoot(&v, "01-tracks");
     { ui_view u = v; u.batt = 22; shoot(&u, "01b-batt-22"); u.batt = 5; shoot(&u, "01c-batt-5"); u.batt_usb = 3; shoot(&u, "01d-batt-usb"); }
@@ -117,33 +117,33 @@ int main(void)
     shoot(&v, "02-tracks-rec"); v.recording = 0; v.rec[0] = 0; snprintf(v.status, sizeof v.status, "P1→3"); v.status_col = RGB(255, 210, 60);
 
     /* STEPS: SEQ held */
-    v.page = UI_LAYER; snprintf(v.title, sizeof v.title, "STEPS"); v.title_col = C[0]; snprintf(v.sub, sizeof v.sub, "TRACK 1 · 1/4");
+    v.page = UI_LAYER; snprintf(v.title, sizeof v.title, "PASSOS"); v.title_col = C[0]; snprintf(v.sub, sizeof v.sub, "TRACK 1 · 1/4");
     static const char *const N[16] = { "A1", "", "A1", "A2", "", "A1", "", "G2", "A1", "", "A2", "", "G1", "", "G2", "" };
     for (int i = 0; i < 16; i++) tile(&v, i, N[i][0] ? N[i] : (char[3]){ (char)('0' + (i + 1) / 10), (char)('0' + (i + 1) % 10), 0 } + ((i + 1) < 10), N[i][0] ? T_ON : T_EMPTY, i == 6 ? TF_PLAY : 0, C[0]);
     v.tile[5].flags |= TF_DOT; v.tile[10].flags |= TF_FILL;
-    knob(&v, 0, "NOTE", "A1", 40, 0); knob(&v, 1, "QUANT", "50", 50, 0); knob(&v, 2, "SWING", "0", 0, 0); knob(&v, 3, "STEPS", "16", 12, 0);
+    knob(&v, 0, "NOTA", "A1", 40, 0); knob(&v, 1, "QUANT", "50", 50, 0); knob(&v, 2, "SWING", "0", 0, 0); knob(&v, 3, "PASSOS", "16", 12, 0);
     shoot(&v, "03-steps");
     /* a step held */
     snprintf(v.title, sizeof v.title, "STEP 6"); snprintf(v.sub, sizeof v.sub, "LOCK CUT 80 · 1 OF 2");
     v.tile[5].style = T_WHITE;
-    knob(&v, 0, "NOTE", "A1", 40, 0); knob(&v, 1, "VEL", "100", 78, 0); knob(&v, 2, "RATCH", "X3", 66, 0); knob(&v, 3, "NUDGE", "-8", 42, 0);
+    knob(&v, 0, "NOTA", "A1", 40, 0); knob(&v, 1, "FORÇA", "100", 78, 0); knob(&v, 2, "RAJADA", "X3", 66, 0); knob(&v, 3, "EMPURRA", "-8", 42, 0);
     shoot(&v, "04-pas");
     /* MIX: GLO held */
     snprintf(v.title, sizeof v.title, "MIX"); v.title_col = 0; snprintf(v.sub, sizeof v.sub, "MUTE  SOLO  FILL  TAP");
     for (int i = 0; i < 16; i++) tile(&v, i, "", T_NONE, 0, 0);
     snprintf(v.sub, sizeof v.sub, "1-5 MUTE · 6-10 SOLO");
     for (int t = 0; t < 5; t++) { char b[10]; snprintf(b, 10, "%d", t + 1); tile(&v, t, b, t == 3 ? T_EMPTY : T_ON, 0, C[t]); snprintf(b, 10, "S%d", t + 1); tile(&v, 5 + t, b, t == 1 ? T_ON : T_EMPTY, TF_BAR, t == 1 ? RGB(255, 210, 60) : C[t]); }
-    tile(&v, 10, "FILL", T_EMPTY, 0, 0); tile(&v, 11, "BAR", T_EMPTY, 0, 0);
+    tile(&v, 10, "VIRADA", T_EMPTY, 0, 0); tile(&v, 11, "COMP", T_EMPTY, 0, 0);
     for (int t = 0; t < 5; t++) { v.tile[t].flags |= TF_LEVEL; v.tile[t].lvl = (uint8_t)(81 - t * 9); }
     v.cols = 5; tile(&v, 12, "", T_NONE, 0, 0); tile(&v, 13, "TAP 16", T_EMPTY, 0, 0); tile(&v, 14, "92", T_DIM, 0, 0); tile(&v, 15, "", T_NONE, 0, 0);
-    v.tile[1].flags |= TF_PLAY; v.tile[6].flags |= TF_PLAY; snprintf(v.sub, sizeof v.sub, "1-5 MUTE · 6-10 SOLO · ALGO: TRACK");
+    v.tile[1].flags |= TF_PLAY; v.tile[6].flags |= TF_PLAY; snprintf(v.sub, sizeof v.sub, "1-5 MUDO · 6-10 SOLO · ALGO: TRILHA");
     knob(&v, 0, "LVL 2", "75", 75, 0); knob(&v, 1, "PAN 2", "-12", 38, 0); knob(&v, 2, "DLY 2", "20", 20, 0); knob(&v, 3, "REV 2", "35", 35, 0);
     shoot(&v, "05-mix"); v.cols = 0;
     /* SONG: SAVE held */
-    snprintf(v.title, sizeof v.title, "SONG"); snprintf(v.sub, sizeof v.sub, "PATTERN ON THE BAR");
+    snprintf(v.title, sizeof v.title, "MÚSICA"); snprintf(v.sub, sizeof v.sub, "PATTERN ON THE BAR");
     for (int i = 0; i < 12; i++) { char b[6]; snprintf(b, 6, "%d", i + 1); tile(&v, i, b, i == 0 ? T_ON : i < 3 ? T_DIM : T_EMPTY, 0, C[0]); }
     tile(&v, 2, "3", T_FRAME, TF_BLINK, RGB(255, 210, 60));
-    tile(&v, 12, "LOOP", T_DIM, 0, 0); tile(&v, 13, "REC", T_EMPTY, 0, RGB(255, 80, 80)); tile(&v, 14, "", T_EMPTY, 0, 0); tile(&v, 15, "ALL", T_DIM, 0, 0);
+    tile(&v, 12, "LOOP", T_DIM, 0, 0); tile(&v, 13, "REC", T_EMPTY, 0, RGB(255, 80, 80)); tile(&v, 14, "", T_EMPTY, 0, 0); tile(&v, 15, "TODAS", T_DIM, 0, 0);
     for (int i = 0; i < 4; i++) v.knob[i].label = 0;
     shoot(&v, "06-song");
     /* PROJETS: HOME held */
@@ -151,7 +151,7 @@ int main(void)
     for (int i = 0; i < 16; i++) { char b[6]; snprintf(b, 6, "%d", i + 1); tile(&v, i, i < 8 ? b : "", i < 8 ? (i == 1 ? T_FRAME : (0x0B >> i) & 1 ? T_DIM : T_EMPTY) : T_NONE, 0, C[0]); }
     shoot(&v, "07-projets");
     /* EFFACER: EDIT held */
-    snprintf(v.title, sizeof v.title, "ERASE"); snprintf(v.sub, sizeof v.sub, "OCT- UNDO 3 · OCT+ REDO 0");
+    snprintf(v.title, sizeof v.title, "APAGAR"); snprintf(v.sub, sizeof v.sub, "OCT- UNDO 3 · OCT+ REDO 0");
     static const char *const EN[16] = { "F2", "G2", "A2", "B2", "C3", "D3", "E3", "F3", "G3", "A3", "B3", "C4", "D4", "E4", "F4", "G4" };
     for (int i = 0; i < 16; i++) tile(&v, i, EN[i], i == 2 || i == 9 ? T_DIM : T_EMPTY, 0, 0);
     for (int i = 0; i < 4; i++) v.knob[i].label = 0;
@@ -162,63 +162,63 @@ int main(void)
     static const uint8_t PAD[16] = { 0, 58, 60, 40, 20, 15, 62, 30, 75, 0, 72, 60, 75, 68, 0, 60 };
     for (int i = 0; i < 16; i++) v.prm[i] = PAD[i];
     snprintf(v.page_name, sizeof v.page_name, "OSC 1/6");
-    knob(&v, 0, "WAVE", "0", 0, 0); knob(&v, 1, "OSC2", "+2", 58, 0); knob(&v, 2, "FINE", "+10", 60, 0); knob(&v, 3, "MIX", "40", 40, 0);
+    knob(&v, 0, "ONDA", "0", 0, 0); knob(&v, 1, "OSC2", "+2", 58, 0); knob(&v, 2, "FINE", "+10", 60, 0); knob(&v, 3, "MIX", "40", 40, 0);
     shoot(&v, "10-osc");
     v.page = UI_FILTER; snprintf(v.page_name, sizeof v.page_name, "FILTER 2/6");
-    knob(&v, 0, "CUT", "62", 62, 0); knob(&v, 1, "RESO", "30", 30, 0); knob(&v, 2, "TYPE", "LP", 0, 0); knob(&v, 3, "DRIVE", "0", 0, 0);
+    knob(&v, 0, "CORTE", "62", 62, 0); knob(&v, 1, "RESO", "30", 30, 0); knob(&v, 2, "TIPO", "LP", 0, 0); knob(&v, 3, "DRIVE", "0", 0, 0);
     shoot(&v, "11-filtre");
     v.page = UI_VOICE; snprintf(v.page_name, sizeof v.page_name, "VOICE 3/5");
-    knob(&v, 0, "SUB", "20", 20, 0); knob(&v, 1, "NOISE", "15", 15, 0); knob(&v, 2, "WIDTH", "60", 60, 0); knob(&v, 3, "VOICE", "3", 66, 0);
+    knob(&v, 0, "SUB", "20", 20, 0); knob(&v, 1, "RUÍDO", "15", 15, 0); knob(&v, 2, "WIDTH", "60", 60, 0); knob(&v, 3, "VOZ", "3", 66, 0);
     shoot(&v, "12-voix");
     v.page = UI_ENV; snprintf(v.page_name, sizeof v.page_name, "ENV 1/2");
-    knob(&v, 0, "ATK", "72", 72, 0); knob(&v, 1, "DEC", "60", 60, 0); knob(&v, 2, "SUS", "75", 75, 0); knob(&v, 3, "REL", "68", 68, 0);
+    knob(&v, 0, "ATQ", "72", 72, 0); knob(&v, 1, "DEC", "60", 60, 0); knob(&v, 2, "SUS", "75", 75, 0); knob(&v, 3, "REL", "68", 68, 0);
     shoot(&v, "13-env");
     v.page = UI_ENVDEST; snprintf(v.page_name, sizeof v.page_name, "ENV DEST 2/2");
-    knob(&v, 0, "FLT", "+50", 75, 0); for (int i = 1; i < 4; i++) v.knob[i].label = 0;
+    knob(&v, 0, "FILT", "+50", 75, 0); for (int i = 1; i < 4; i++) v.knob[i].label = 0;
     shoot(&v, "14-envdest");
     v.page = UI_FX; snprintf(v.page_name, sizeof v.page_name, "FX"); v.dly_beats8 = 6; v.dly_fb = 45; v.rev_size = 82; v.send_dly = 35; v.send_rev = 50;
-    knob(&v, 0, "ECHO", "35", 35, 0); knob(&v, 1, "REV", "50", 50, 0); knob(&v, 2, "TIME", "1/8.", 75, 0); knob(&v, 3, "FDBK", "45", 45, 0);
+    knob(&v, 0, "ECO", "35", 35, 0); knob(&v, 1, "REV", "50", 50, 0); knob(&v, 2, "TEMPO", "1/8.", 75, 0); knob(&v, 3, "REALIM", "45", 45, 0);
     shoot(&v, "15-fx");
     v.page = UI_KIT; v.trk = 3; v.engine = 1; v.pad_names = PADS; v.pad_hit = 2; snprintf(v.page_name, sizeof v.page_name, "KIT · 16 SOUNDS");
-    knob(&v, 0, "TUNE", "0", 50, 0); knob(&v, 1, "DEC", "55", 55, 0); knob(&v, 2, "TONE", "50", 50, 0); knob(&v, 3, "DRIVE", "35", 35, 0);
+    knob(&v, 0, "AFINA", "0", 50, 0); knob(&v, 1, "DEC", "55", 55, 0); knob(&v, 2, "TIMBRE", "50", 50, 0); knob(&v, 3, "DRIVE", "35", 35, 0);
     shoot(&v, "16-kit");
-    v.page = UI_MIXER; v.trk = 1; snprintf(v.page_name, sizeof v.page_name, "GLOBAL");
+    v.page = UI_MIXER; v.trk = 1; snprintf(v.page_name, sizeof v.page_name, "GERAL");
     knob(&v, 0, "BPM", "92", 31, 0); knob(&v, 1, "SWING", "20", 20, 0); knob(&v, 2, "VOL 5", "57", 57, 0); knob(&v, 3, "CPU", "46%", 46, 0);
     shoot(&v, "17-global");
     v.page = UI_SOON; snprintf(v.page_name, sizeof v.page_name, "LFO"); snprintf(v.sub, sizeof v.sub, "THE LFO IS COMING SOON");
     for (int i = 0; i < 4; i++) v.knob[i].label = 0;
     shoot(&v, "18-bientot");
-    v.page = UI_TRACKS; v.trk = 0; knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "LEVEL", "81", 81, 0); knob(&v, 2, "STEPS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
+    v.page = UI_TRACKS; v.trk = 0; knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "NÍVEL", "81", 81, 0); knob(&v, 2, "PASSOS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
     v.info = "PATTERN 3 ON THE BAR"; shoot(&v, "19-message"); v.info = 0;   /* (3.3: what just changed: the title's line) */
-    v.toast = "AGAIN TO ERASE"; shoot(&v, "19b-popup"); v.toast = 0;          /* (what matters: the popup) */
-    v.toast = "CPU OVERLOAD: VOICES CUT"; v.toast_kind = 1; shoot(&v, "19c-error"); v.toast = 0; v.toast_kind = 0;
+    v.toast = "DE NOVO P/ APAGAR"; shoot(&v, "19b-popup"); v.toast = 0;          /* (what matters: the popup) */
+    v.toast = "CPU NO LIMITE: VOZES CORTADAS"; v.toast_kind = 1; shoot(&v, "19c-error"); v.toast = 0; v.toast_kind = 0;
     v.saving = 1; v.save_pct = 45; shoot(&v, "20-sauvegarde"); v.saving = 0;
     v.playing = 0; v.armed = 1; v.blink = 1; shoot(&v, "21-pret");
     /* beta 2: KEY (SEL held), ROLL (ARP held), the LFO, GLOBAL with the click */
     v.page = UI_LAYER; v.trk = 1; v.toast = 0; v.saving = 0; v.playing = 1; v.armed = 0;
-    snprintf(v.title, sizeof v.title, "KEY"); v.title_col = RGB(80, 230, 120); snprintf(v.sub, sizeof v.sub, "KEY D MIN");
+    snprintf(v.title, sizeof v.title, "TOM"); v.title_col = RGB(80, 230, 120); snprintf(v.sub, sizeof v.sub, "KEY D MIN");
     static const char *const CHD[16] = { "Gm", "A", "A#", "C", "Dm", "Edim", "F", "Gm", "A", "A#", "C", "Dm", "Edim", "F", "Gm", "A" };
     for (int i = 0; i < 16; i++) tile(&v, i, CHD[i], i == 4 || i == 11 ? T_ON : T_DIM, 0, RGB(80, 230, 120));
-    knob(&v, 0, "CHORD", "TRIAD", 20, 0); knob(&v, 1, "SCALE", "MIN", 13, 0); knob(&v, 2, "KEYS", "OFF", 0, 0); knob(&v, 3, "TRANS", "0", 50, 0);
+    knob(&v, 0, "ACORDE", "TRÍADE", 20, 0); knob(&v, 1, "ESCALA", "MENOR", 13, 0); knob(&v, 2, "TECLAS", "DESL", 0, 0); knob(&v, 3, "TRANS", "0", 50, 0);
     shoot(&v, "22-key");
     v.info = "KEY E MIN"; shoot(&v, "22b-key-info"); v.info = 0;
-    snprintf(v.title, sizeof v.title, "ROLL"); v.title_col = RGB(80, 220, 255); snprintf(v.sub, sizeof v.sub, "KEY HELD · REPEATS");
+    snprintf(v.title, sizeof v.title, "ROLL"); v.title_col = RGB(80, 220, 255); snprintf(v.sub, sizeof v.sub, "TECLA SEGURA · REPETE");
     for (int i = 0; i < 16; i++) tile(&v, i, PADS[i], i == 4 ? T_WHITE : T_EMPTY, 0, 0);
-    knob(&v, 0, "RATE", "1/16", 25, 0); for (int i = 1; i < 4; i++) v.knob[i].label = 0;
+    knob(&v, 0, "TAXA", "1/16", 25, 0); for (int i = 1; i < 4; i++) v.knob[i].label = 0;
     v.trk = 3; shoot(&v, "23-roll"); v.trk = 1;
     v.page = UI_LFO; snprintf(v.page_name, sizeof v.page_name, "LFO 1/2"); v.prm[SP_LRATE] = 72; v.prm[SP_LWAVE] = 0; v.prm[SP_LPIT] = 62; v.prm[SP_LFLT] = 90; v.prm[SP_LSHP] = 50; v.prm[SP_LAMP] = 0;
-    knob(&v, 0, "RATE", "3.7", 72, 0); knob(&v, 1, "WAVE", "SIN", 10, 0); v.knob[2].label = 0; v.knob[3].label = 0;
+    knob(&v, 0, "TAXA", "3.7", 72, 0); knob(&v, 1, "ONDA", "SEN", 10, 0); v.knob[2].label = 0; v.knob[3].label = 0;
     shoot(&v, "24-lfo");
-    v.page = UI_MIXER; snprintf(v.page_name, sizeof v.page_name, "GLOBAL");
-    knob(&v, 0, "BPM", "92", 23, 0); knob(&v, 1, "SWING", "20", 20, 0); knob(&v, 2, "CLICK", "REC", 50, 0); knob(&v, 3, "VOL 5", "57", 57, 0);
+    v.page = UI_MIXER; snprintf(v.page_name, sizeof v.page_name, "GERAL");
+    knob(&v, 0, "BPM", "92", 23, 0); knob(&v, 1, "SWING", "20", 20, 0); knob(&v, 2, "CLIQUE", "REC", 50, 0); knob(&v, 3, "VOL 5", "57", 57, 0);
     shoot(&v, "25-global-click");
     /* beta 3: FX held (the punch-ins), MASTER 2/2, JEU 4/4, a free take */
     v.page = UI_PUNCH; v.title_col = RGB(255, 150, 40); snprintf(v.title, sizeof v.title, "FX"); snprintf(v.sub, sizeof v.sub, "FADE 3 · OCT- REV · OCT+ DLY");
-    static const char *const PKW[16] = { "1/4", "1/8", "1/16", "1/32", "STUT", "REV", "STOP", "HALF", "LP", "HP", "PHONE", "CRUSH", "ALIAS", "GATE", "ECHO", "WOBBL" };
-    static const char *const PKB[11] = { "-LOW", "-MID", "-HIGH", "RWND", "OCT+", "FLANG", "PAN", "FREEZ", "8T", "MONO", "FADE" };
+    static const char *const PKW[16] = { "1/4", "1/8", "1/16", "1/32", "STUT", "REV", "PARA", "METADE", "LP", "HP", "FONE", "CRUSH", "ALIAS", "GATE", "ECO", "WOBBL" };
+    static const char *const PKB[11] = { "-GRAVE", "-MÉDIO", "-AGUDO", "REBOB", "OCT+", "FLANG", "PAN", "CONGEL", "8T", "MONO", "FADE" };
     for (int i = 0; i < 16; i++) tile(&v, i, PKW[i], i == 2 ? T_WHITE : T_DIM, 0, 0);
     for (int j = 0; j < 11; j++) { snprintf(v.btile[j].text, sizeof v.btile[j].text, "%s", PKB[j]); v.btile[j].style = T_DIM; }
-    knob(&v, 0, "FILT", "LP 42", 29, 0); knob(&v, 1, "DUST", "35", 35, 0); knob(&v, 2, "DUCK", "60", 60, 0); knob(&v, 3, "FILT P", "OFF", 50, 0);
+    knob(&v, 0, "FILT", "LP 42", 29, 0); knob(&v, 1, "POEIRA", "35", 35, 0); knob(&v, 2, "DUCK", "60", 60, 0); knob(&v, 3, "FILT P", "DESL", 50, 0);
     shoot(&v, "26-fx-punch");
     v.btile[7].style = T_WHITE; v.tile[2].style = T_DIM; snprintf(v.sub, sizeof v.sub, "FADE 3 · THROW REV");
     shoot(&v, "27-fx-freeze");
@@ -226,71 +226,71 @@ int main(void)
     knob(&v, 3, "FILT P", "HP 30", 65, 0);
     shoot(&v, "28-master");
     v.page = UI_PLAY; snprintf(v.page_name, sizeof v.page_name, "PLUS 4/5"); v.prm[SP_VOICE] = 67; v.prm[SP_GLIDE] = 40; v.prm[SP_PRIO] = 0;
-    knob(&v, 0, "MODE", "LEG", 83, 0); knob(&v, 1, "GLIDE", "162ms", 40, 0); knob(&v, 2, "PRIO", "LAST", 17, 0); v.knob[3].label = 0;
+    knob(&v, 0, "MODO", "LEG", 83, 0); knob(&v, 1, "GLIDE", "162ms", 40, 0); knob(&v, 2, "PRIOR", "ÚLTIMA", 17, 0); v.knob[3].label = 0;
     shoot(&v, "29-jeu");
     v.page = UI_TRACKS; snprintf(v.status, sizeof v.status, "TAKE"); v.status_col = RGB(255, 80, 80); v.playing = 0;
-    knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "LEVEL", "81", 81, 0); knob(&v, 2, "STEPS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
+    knob(&v, 0, "SWING", "0", 0, 0); knob(&v, 1, "NÍVEL", "81", 81, 0); knob(&v, 2, "PASSOS", "16", 12, 0); knob(&v, 3, "PAN", "0", 50, 0);
     v.info = "TAKE 3.4s · 2 BARS 96"; shoot(&v, "30-prise"); v.info = 0;
     /* beta 4: DRUMS (SEQ tapped on the drums), the arpeggiator, the sends */
     v.toast = 0; v.playing = 1; v.trk = 3; v.page = UI_DRUMS; v.pad_names = PADS; v.drum_sel = 4; v.drum_at = 6;
     static const char *const DG[16] = { "x...x...x...x...", "", "....x.......x...", "............x..x", "..x...x...x...x.", "......x.......x.", "", "", "", "", "", "x...............", "", "", "", "" };
     for (int r = 0; r < 16; r++) { v.drum_row[r] = 0; for (int i = 0; DG[r][i]; i++) if (DG[r][i] == 'x') v.drum_row[r] |= (uint16_t)(1u << i); }
-    knob(&v, 0, "SOUND", "HAT", 26, 0); knob(&v, 1, "QUANT", "100", 100, 0); knob(&v, 2, "GATE", "100", 50, 0); knob(&v, 3, "STEPS", "16", 12, 0);
+    knob(&v, 0, "SOM", "CHIMB", 26, 0); knob(&v, 1, "QUANT", "100", 100, 0); knob(&v, 2, "GATE", "100", 50, 0); knob(&v, 3, "PASSOS", "16", 12, 0);
     shoot(&v, "31-drums");
     v.trk = 1; v.page = UI_ARP; snprintf(v.page_name, sizeof v.page_name, "ARP 1/2"); v.arp_n = 16;
     static const uint8_t UD[16] = { 0, 44, 100, 44, 0, 44, 100, 44, 0, 44, 100, 44, 0, 44, 100, 44 };
     memcpy(v.arp_seq, UD, 16);
-    knob(&v, 0, "MODE", "UPDN", 21, 0); knob(&v, 1, "RATE", "1/16", 50, 0); knob(&v, 2, "OCT", "1", 0, 0); knob(&v, 3, "GATE", "50", 50, 0);
+    knob(&v, 0, "MODO", "UPDN", 21, 0); knob(&v, 1, "TAXA", "1/16", 50, 0); knob(&v, 2, "OCT", "1", 0, 0); knob(&v, 3, "GATE", "50", 50, 0);
     shoot(&v, "32-arp");
     v.page = UI_FX; snprintf(v.page_name, sizeof v.page_name, "SENDS 1/6"); v.send_dly = 30; v.send_rev = 25; v.dly_beats8 = 6; v.dly_fb = 45; v.rev_size = 82;
-    knob(&v, 0, "DST", "10", 10, 0); knob(&v, 1, "CHO", "40", 40, 0); knob(&v, 2, "ECHO", "30", 30, 0); knob(&v, 3, "REV", "25", 25, 0);
+    knob(&v, 0, "DIST", "10", 10, 0); knob(&v, 1, "CHO", "40", 40, 0); knob(&v, 2, "ECO", "30", 30, 0); knob(&v, 3, "REV", "25", 25, 0);
     shoot(&v, "33-envois");
     /* beta 5: another engine's page */
-    v.page = UI_GENERIC; v.trk = 1; snprintf(v.page_name, sizeof v.page_name, "OPS 1/4"); static const char *const KD[5] = { "ANALOG", "DIGITAL", "ANALOG", "DRUMS", "ANALOG" }; v.kind[1] = KD[1]; v.sound[1] = "PIANO FM";
+    v.page = UI_GENERIC; v.trk = 1; snprintf(v.page_name, sizeof v.page_name, "OPS 1/4"); static const char *const KD[5] = { "ANALÓG", "DIGITAL", "ANALÓG", "BATERIA", "ANALÓG" }; v.kind[1] = KD[1]; v.sound[1] = "PIANO FM";
     knob(&v, 0, "ALG", "4", 43, 0); knob(&v, 1, "R2", "1", 9, 0); knob(&v, 2, "R3", "1", 9, 0); knob(&v, 3, "R4", "12", 97, 0);
     shoot(&v, "34-digital");
     v.info = "KEYS · DIGITAL · 9/74"; shoot(&v, "35-preset"); v.info = 0;
     /* beta 6: the drums' sound page */
     v.page = UI_KIT; v.trk = 3; v.pad_hit = 2; v.pad_mute = 0x0081; snprintf(v.page_name, sizeof v.page_name, "SOUND 2/2 · SNARE");
-    knob(&v, 0, "SOUND", "SNARE", 13, 0); knob(&v, 1, "TUNE", "-3", 38, 0); knob(&v, 2, "DEC", "+2", 62, 0); knob(&v, 3, "MUTE", "OFF", 0, 0);
+    knob(&v, 0, "SOM", "CAIXA", 13, 0); knob(&v, 1, "AFINA", "-3", 38, 0); knob(&v, 2, "DEC", "+2", 62, 0); knob(&v, 3, "MUDO", "DESL", 0, 0);
     shoot(&v, "39-son-batterie");
     /* beta 8: MIDI */
     v.page = UI_GENERIC; v.trk = 0; snprintf(v.page_name, sizeof v.page_name, "MIDI 4/5");
-    knob(&v, 0, "IN", "TRACKS", 50, 0); knob(&v, 1, "OUT", "SEQ", 100, 0); knob(&v, 2, "SYNC", "EXT", 100, 0); knob(&v, 3, "CLK", "OFF", 0, 0);
+    knob(&v, 0, "ENTRADA", "TRILHAS", 50, 0); knob(&v, 1, "SAÍDA", "SEQ", 100, 0); knob(&v, 2, "SYNC", "EXT", 100, 0); knob(&v, 3, "CLK", "DESL", 0, 0);
     shoot(&v, "40-midi");
     v.info = "MIDI CLOCK · 124 BPM"; shoot(&v, "41-midi-toast"); v.info = 0;
     snprintf(v.page_name, sizeof v.page_name, "MIDI 5/5");
-    knob(&v, 0, "DRUM", "GM", 0, 0); knob(&v, 1, "USB", "OK", -1, 0); knob(&v, 2, "GOT", "312", -1, 0); knob(&v, 3, "TEMPO", "124", -1, 0);
+    knob(&v, 0, "DRUM", "GM", 0, 0); knob(&v, 1, "USB", "OK", -1, 0); knob(&v, 2, "RECEB", "312", -1, 0); knob(&v, 3, "TEMPO", "124", -1, 0);
     for (int i = 1; i < 4; i++) v.knob[i].dial = 0;
     shoot(&v, "42-midi-2");
     /* beta 8.4: the REC screen */
-    v.page = UI_GENERIC; v.trk = 0; v.armed = 1; snprintf(v.page_name, sizeof v.page_name, "REC READY");
-    knob(&v, 0, "MODE", "TEMPO", 100, 0); knob(&v, 1, "BARS", "2", 25, 0); knob(&v, 2, "START", "CLICK", 100, 0); knob(&v, 3, "QUANT", "ON", 100, 0);
+    v.page = UI_GENERIC; v.trk = 0; v.armed = 1; snprintf(v.page_name, sizeof v.page_name, "REC PRONTO");
+    knob(&v, 0, "MODO", "TEMPO", 100, 0); knob(&v, 1, "COMP", "2", 25, 0); knob(&v, 2, "INÍCIO", "CLIQUE", 100, 0); knob(&v, 3, "QUANT", "LIG", 100, 0);
     for (int i = 0; i < 4; i++) v.knob[i].dial = 1;
     shoot(&v, "43-rec");
-    snprintf(v.page_name, sizeof v.page_name, "COUNT-IN 3"); v.info = "COUNT-IN: ONE BAR"; shoot(&v, "44-decompte"); v.info = 0; v.armed = 0;
+    snprintf(v.page_name, sizeof v.page_name, "COUNT-IN 3"); v.info = "CONTAGEM: UM COMPASSO"; shoot(&v, "44-decompte"); v.info = 0; v.armed = 0;
     /* beta 9: NOTES */
     v.page = UI_NOTES; v.trk = 0; snprintf(v.page_name, sizeof v.page_name, "NOTES 1-16");
     { static const uint8_t X[] = { 0, 8, 16, 24, 28, 32, 40, 48, 56, 16, 16 }, L[] = { 6, 6, 4, 2, 2, 8, 8, 4, 8, 4, 4 }, P[] = { 45, 45, 48, 52, 50, 45, 55, 52, 57, 52, 55 }, F[] = { 0, NR_SLIDE, NR_ACC, NR_GHOST, NR_SOFT, NR_SEL, 0, 0, NR_ACC, 0, 0 };
       v.nr_n = sizeof X; for (int i = 0; i < v.nr_n; i++) { v.nr[i].x = X[i]; v.nr[i].len = L[i]; v.nr[i].pitch = P[i]; v.nr[i].flags = F[i]; } }
     v.nr_lo = 43; v.nr_hi = 58; v.nr_cur = 8; v.nr_play = 37;
-    knob(&v, 0, "STEP", "9", 56, 0); knob(&v, 1, "NOTE", "A2", 35, 0); knob(&v, 2, "LEN", "2", 12, 0); knob(&v, 3, "FORCE", "NORM", 75, 0);
+    knob(&v, 0, "PASSO", "9", 56, 0); knob(&v, 1, "NOTA", "A2", 35, 0); knob(&v, 2, "DUR", "2", 12, 0); knob(&v, 3, "FORÇA", "NORM", 75, 0);
     shoot(&v, "45-notes");
     /* NOTES zoomed out (32 steps), the note's sheet open */
     for (int i = 0; i < v.nr_n; i++) { v.nr[i].x = (uint8_t)(v.nr[i].x / 2); v.nr[i].len = (uint8_t)(v.nr[i].len / 2 ? v.nr[i].len / 2 : 1); }
     v.nr_cols = 32; v.nr_cur = 8; v.nr_play = 18; snprintf(v.page_name, sizeof v.page_name, "SHEET 9");
-    knob(&v, 0, "LINE", "MOVE", 60, 0); knob(&v, 1, "STEP", "9", 25, 0); knob(&v, 2, "OCT+", "--", -1, 0); knob(&v, 3, "OCT-", "CLOSE", -1, 0);
+    knob(&v, 0, "LINHA", "MOVER", 60, 0); knob(&v, 1, "PASSO", "9", 25, 0); knob(&v, 2, "OCT+", "--", -1, 0); knob(&v, 3, "OCT-", "FECHAR", -1, 0);
     v.knob[2].dial = v.knob[3].dial = 0;
     shoot(&v, "45b-notes-feuille"); v.nr_cols = 0;
     /* 3.3.8: DIV 16T (24 steps a bar): a line every 6 steps (a beat), the bar darker */
     v.nr_bar = 24; snprintf(v.page_name, sizeof v.page_name, "NOTES 1-16"); shoot(&v, "45c-notes-16t"); v.nr_bar = 0;
     /* SONG 2/2: the song by hand */
-    v.page = UI_SONG; v.trk = 1; v.title_col = 0x07FF; snprintf(v.title, sizeof v.title, "SONG"); snprintf(v.sub, sizeof v.sub, "2/2 · SONG · ALL");
+    v.page = UI_SONG; v.trk = 1; v.title_col = 0x07FF; snprintf(v.title, sizeof v.title, "MÚSICA"); snprintf(v.sub, sizeof v.sub, "2/2 · SONG · ALL");
     { static const uint8_t P[] = { 0, 0, 1, 2, 1 }, F[] = { SR_PLAY, 0, SR_SEL | SR_MIX, SR_EMPTY, SR_MUTE }; static const uint16_t B[] = { 4, 8, 2, 64, 16 };
       v.sg_n = 5; for (int i = 0; i < 5; i++) { v.sg[i].num = (uint8_t)(i + 1); v.sg[i].pat = P[i]; v.sg[i].flags = F[i]; v.sg[i].bars = B[i]; v.sg[i].at = 1; } }
-    knob(&v, 0, "LINE", "3/5", 50, 0); knob(&v, 1, "PAT", "P2", 14, 0); knob(&v, 2, "BARS", "2", 3, 0); knob(&v, 3, "LINES", "5", 5, 0);
+    knob(&v, 0, "LINHA", "3/5", 50, 0); knob(&v, 1, "PADR", "P2", 14, 0); knob(&v, 2, "COMP", "2", 3, 0); knob(&v, 3, "LINHAS", "5", 5, 0);
     shoot(&v, "46-song");
-    v.sg_n = 0; knob(&v, 3, "LINES", "0", 0, 0); v.knob[0].label = v.knob[1].label = v.knob[2].label = 0; shoot(&v, "47-song-vide");
+    v.sg_n = 0; knob(&v, 3, "LINHAS", "0", 0, 0); v.knob[0].label = v.knob[1].label = v.knob[2].label = 0; shoot(&v, "47-song-vide");
     gb_tables_init(); vis_shots(); splash_shots();
     printf("ui: %d checks, %d failed\n", checks, fails);
     return fails != 0;

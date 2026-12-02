@@ -144,6 +144,22 @@ copie o hábito. Emulador e gêmeo não provam que o M-UPGRADE, a flash real ou 
   `INTER_BOLD=/caminho/Inter-Bold.otf python tools/mkfont.py app/fonts.c`. Caractere novo entra no fim de `CHARS`
   e no `glyph_of` de `app/gfx.c`; os 3 tamanhos custam ~330 bytes por letra acentuada.
 
+## Textos da tela
+
+- Texto de tela muda **na tabela** `ferramentas/textos_tela.tsv` (inglês → português, o texto inteiro entre
+  aspas), e o `python3 ferramentas/textos.py aplicar` troca no código, nunca em comentário. A mesma tabela passa
+  no `host/twin.c` e no `tests/ui_shots.c`, para o que eles esperam ver bater. Os espaços das pontas vêm sempre do
+  inglês (editores apagam espaço no fim da linha).
+- **Sentido duplo não vai na tabela**: troque à mão no lugar, com comentário (já houve "OPEN", "LOW/MID/HIGH" das
+  luzes, "BARS" do órgão). Antes de pôr uma palavra curta na tabela, procure todos os usos dela.
+- `python3 ferramentas/textos.py checar` (roda no CI) reprova o que estoura título (11 bytes), status (15),
+  subtítulo (39), nome de página (31), ladrilho (10), valor de knob (9). Acento ocupa 2 bytes. O `put_s` copia
+  **sem limite**: em buffer local (`char b[24]`) a checagem não chega, revise à mão quando um texto crescer.
+- `python3 ferramentas/textos.py mostrar` mede o que sobra em inglês. Palavra nova de jargão ou de português que
+  ele não conhece: acrescente em `JARGAO` no próprio script.
+- Arquivos gerados (`app/engdesc.c`, `app/preset_data.c`, `engine/drumkits.c`): depois de rodar o gerador, rode o
+  `aplicar` de novo.
+
 ## Pegadinhas conhecidas
 
 - Os comentários do SLOOP 3 citam "4.0", "4.0.1"…: é uma numeração interna antiga das 3.4.x, não uma versão futura.

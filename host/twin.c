@@ -274,7 +274,7 @@ static void save_and_wait(void)
     if (vis_on) { tap(B_HOME); wait_ms(80); }
     else if (sticky != PG_TRACKS && sticky != PG_SONG2) { tap(B_HOME); wait_ms(80); if (vis_on) { tap(B_HOME); wait_ms(80); } }
     uint32_t m = msg_mark(); proj_save_keys();
-    EXPECT(wait_msg(m, "SAVED", 4000), "SAVE > PROJECT > SAVE: no PROJECT SAVED");
+    EXPECT(wait_msg(m, "SALVO", 4000), "SAVE > PROJECT > SAVE: no PROJECT SAVED");
     wait_saved(4000); wait_ms(300);
 }
 
@@ -299,7 +299,7 @@ static void sc_boot(void)                     /* a blank FM-1: it starts, it pla
     tap(B_PLAY); wait_ms(800);
     EXPECT(!Q.playing, "PLAY again did not stop");
     proj_save_keys();                                     /* SAVE, SAVE, KNOB 1: the project written */
-    EXPECT(wait_msg(m, "SAVED", 3000), "SAVE > PROJECT: no PROJECT SAVED");
+    EXPECT(wait_msg(m, "SALVO", 3000), "SAVE > PROJECT: no PROJECT SAVED");
     wait_saved(2000);
     check_project_roundtrip("after the save");
 }
@@ -394,12 +394,12 @@ static void sc_record(void)                   /* REC: notes played go in; SEQ st
     {
         uint32_t m = msg_mark(); int n3 = seq_count(&Q, trk);
         hold(B_REC, 1000);
-        EXPECT(!recording_armed && !Q.recording && seq_count(&Q, trk) == n3 && said_since(m, "ERASE CANCELLED"), "REC held 1 s: armed %d, recording %d, %d -> %d events", recording_armed, Q.recording, n3, seq_count(&Q, trk));
+        EXPECT(!recording_armed && !Q.recording && seq_count(&Q, trk) == n3 && said_since(m, "APAGAR CANCELADO"), "REC held 1 s: armed %d, recording %d, %d -> %d events", recording_armed, Q.recording, n3, seq_count(&Q, trk));
         tap(B_PLAY); wait_ms(300); m = msg_mark();
         press(B_REC); wait_ms(1200);
-        EXPECT(!Q.recording && !recording_armed && said_since(m, "HOLD REC"), "REC held: recording started before the erase (%d %d)", Q.recording, recording_armed);
+        EXPECT(!Q.recording && !recording_armed && said_since(m, "SEGURE REC"), "REC held: recording started before the erase (%d %d)", Q.recording, recording_armed);
         wait_ms(1300); release(B_REC); wait_ms(200);
-        EXPECT(seq_count(&Q, trk) == 0 && !Q.recording && !recording_armed && said_since(m, "TRACK ERASED"), "REC held 2.5 s: %d events left, recording %d, armed %d", seq_count(&Q, trk), Q.recording, recording_armed);
+        EXPECT(seq_count(&Q, trk) == 0 && !Q.recording && !recording_armed && said_since(m, "TRILHA APAGADA"), "REC held 2.5 s: %d events left, recording %d, armed %d", seq_count(&Q, trk), Q.recording, recording_armed);
         press(B_EDIT); tap(B_OCTD); release(B_EDIT); wait_ms(300);   /* (undone: the take back) */
         EXPECT(seq_count(&Q, trk) == n3, "the erase not undone (%d of %d)", seq_count(&Q, trk), n3);
         tap(B_PLAY); wait_ms(300);
@@ -421,7 +421,7 @@ static void sc_record(void)                   /* REC: notes played go in; SEQ st
         tap(B_PLAY); wait_ms(300); tap(B_REC); wait_ms(300);
         EXPECT(Q.recording && Q.rec_trk == t0, "REC not on (%d)", Q.recording);
         turn(ENC_ALGORITHM, 1); wait_ms(200);
-        EXPECT(trk != t0 && !Q.recording && said_since(m, "REC STOPPED"), "track changed: REC still on (%d)", Q.recording);
+        EXPECT(trk != t0 && !Q.recording && said_since(m, "GRAV PAROU"), "track changed: REC still on (%d)", Q.recording);
         turn(ENC_ALGORITHM, -1); wait_ms(200);
         tap(B_PLAY); wait_ms(300);
         /* 3.3.6: on GLO's pages SELECT turns the pages (not the tempo: KNOB 1 is it, on GLOBAL) */
@@ -444,14 +444,14 @@ static void sc_record(void)                   /* REC: notes played go in; SEQ st
         tap(B_HOME); wait_ms(200);
         tap(B_PLAY); wait_ms(300); tap(B_REC); wait_ms(300); m = msg_mark();
         turn(ENC_ALGORITHM, 1); wait_ms(200);
-        EXPECT(trk != t0 && Q.recording && Q.rec_trk == trk && said_since(m, "REC TRACK"), "KEEP REC: the take did not go on there (rec %d on %d, track %d)", Q.recording, Q.rec_trk, trk);
+        EXPECT(trk != t0 && Q.recording && Q.rec_trk == trk && said_since(m, "GRAVA TRILHA"), "KEEP REC: the take did not go on there (rec %d on %d, track %d)", Q.recording, Q.rec_trk, trk);
         tap(B_REC); wait_ms(200); tap(B_PLAY); wait_ms(300);
         turn(ENC_ALGORITHM, -1); wait_ms(200);
         EXPECT(trk == t0, "back on the track (%d)", trk);
     }
     check_project_roundtrip("after recording");
     uint32_t m = msg_mark(); proj_save_keys();
-    EXPECT(wait_msg(m, "SAVED", 3000), "no PROJECT SAVED");
+    EXPECT(wait_msg(m, "SALVO", 3000), "no PROJECT SAVED");
     wait_saved(3000);
 }
 static void sc_powercut(void)                 /* the power cut during a save: the start after it finds a project */
@@ -500,7 +500,7 @@ static void sc_bigproj(void)
     printf("[%8.3f]    the fullest project: %u bytes, %u %% of its place (%u)\n", tw_s(), n0, n0 * 100u / STORE_PMAX, STORE_PMAX);
     EXPECT(n0 <= STORE_PMAX, "the fullest project does not fit (%u > %u)", n0, STORE_PMAX);
     uint32_t m = msg_mark(); double t0 = tw_s(); save_project(1);
-    EXPECT(wait_msg(m, "PROJECT SAVED", 20000), "the fullest project: no PROJECT SAVED");
+    EXPECT(wait_msg(m, "PROJETO SALVO", 20000), "the fullest project: no PROJECT SAVED");
     printf("[%8.3f]    saved in %.2f s\n", tw_s(), tw_s() - t0);
     uint32_t at, n1 = 0, c1 = 0;
     EXPECT(store_proj_find(&at, &n1, &c1) == 0 && n1 == n0 && c1 == c0, "the flash does not hold it (%u %08X, %u %08X)", n1, c1, n0, c0);
@@ -512,8 +512,8 @@ static void sc_bigproj(void)
     fill_max(); uint32_t c3, n3 = proj_measure(&c3);
     m = msg_mark(); save_project(1); for (int i = 0; i < 300 && !store_proj_given(); i++) wait_ms(1);   /* (3.4.0: no erase first, the writing starts at once) */
     Q.t[2].pat[5].ev[7].vel ^= 1u; uint32_t c4, n4 = proj_measure(&c4);
-    EXPECT(wait_msg(m, "SAVING AGAIN", 20000), "changed during its save: not written again");
-    EXPECT(wait_msg(m, "PROJECT SAVED", 30000), "changed during its save: no PROJECT SAVED after");
+    EXPECT(wait_msg(m, "SALVANDO DE NOVO", 20000), "changed during its save: not written again");
+    EXPECT(wait_msg(m, "PROJETO SALVO", 30000), "changed during its save: no PROJECT SAVED after");
     wait_saved(20000);
     EXPECT(store_proj_find(&at, &n1, &c1) == 0 && n1 == n4 && c1 == c4 && c1 != c3, "the save kept is not the project as it is now");
     /* the editor: the fullest project read from the flash, written back through it, opened */
@@ -538,7 +538,7 @@ static void sc_bigproj(void)
     m = msg_mark();
     raw[0] = (uint8_t)crc; raw[1] = (uint8_t)(crc >> 8); raw[2] = (uint8_t)(crc >> 16); raw[3] = (uint8_t)(crc >> 24);
     EXPECT(tw_ed_busy(ED_WEND, raw, 4, rep, &rn, 3000) == ED_WEND, "WEND (the fullest)");
-    EXPECT(wait_msg(m, "PROJECT RECEIVED", 20000), "the fullest from the editor: no PROJECT RECEIVED");
+    EXPECT(wait_msg(m, "PROJETO RECEBIDO", 20000), "the fullest from the editor: no PROJECT RECEIVED");
     uint32_t c5, n5 = proj_measure(&c5);
     EXPECT(n5 == n4 && c5 == c4, "the fullest from the editor, opened: not the same");
     /* a damaged file from the editor: refused, the project kept */
@@ -678,11 +678,11 @@ static void sc_editor(void)                   /* the editor reads and writes pro
     uint32_t c = crc32_ieee(0, file, flen); raw[0] = (uint8_t)c; raw[1] = (uint8_t)(c >> 8); raw[2] = (uint8_t)(c >> 16); raw[3] = (uint8_t)(c >> 24);
     uint32_t m = msg_mark();
     EXPECT(tw_ed_busy(ED_WEND, raw, 4, rep, &rn, 3000) == ED_WEND, "WEND");
-    EXPECT(wait_msg(m, "PROJECT RECEIVED", 6000), "no PROJECT RECEIVED");
+    EXPECT(wait_msg(m, "PROJETO RECEBIDO", 6000), "no PROJECT RECEIVED");
     EXPECT(proj_used == 1u, "no project saved after the editor's write");
     { uint32_t at, n2, c2; EXPECT(store_proj_find(&at, &n2, &c2) == 0 && n2 == flen && c2 == c, "the project in the flash is not the one sent (%u, %u)", n2, flen); }
     /* opened again */
-    raw[0] = 0; EXPECT(tw_ed_busy(ED_LOAD, raw, 1, rep, &rn, 3000) == ED_LOAD, "LOAD");
+    raw[0] = 0; EXPECT(tw_ed_busy(ED_LOAD, raw, 1, rep, &rn, 3000) == ED_LOAD, "ABRIR");
     wait_ms(300);
     EXPECT(proj == 0, "the project opened is not the one (%d)", proj + 1);
     /* the SYN kits as they play, read and written back */
@@ -702,7 +702,7 @@ static void sc_editor(void)                   /* the editor reads and writes pro
     }
     m = msg_mark();
     raw[0] = 4; raw[1] = 1; EXPECT(tw_ed(ED_BANK, raw, 2, rep, &rn, 5000) == ED_BANK, "BANK end");
-    EXPECT(said_since(m, "SYN KITS SAVED"), "no SYN KITS SAVED");
+    EXPECT(said_since(m, "KITS SYN SALVOS"), "no SYN KITS SAVED");
     /* your colour theme (SLOOP 2.7's 40 bytes), chosen at once, kept after a restart (host/twin.sh) */
     uint8_t th[40]; memcpy(th, "THM2", 4); memcpy(th + 4, "TWIN    ", 8);
     for (int i = 12; i < 36; i++) th[i] = (uint8_t)(i * 37);
@@ -897,7 +897,7 @@ static void sc_rescue(void)
     EXPECT(rescue, "OCT- at power-on: no RESCUE");
     tap(B_PLAY); boot_wait();
     uint32_t at0, n0 = 0, c0 = 0; int had = store_proj_find(&at0, &n0, &c0) == 0;
-    EXPECT(said_since(0, "SAFE START"), "no SAFE START");
+    EXPECT(said_since(0, "PARTIDA SEGURA"), "no SAFE START");
     EXPECT(project_empty(), "the safe start's project is not empty");
     EXPECT(had && proj_used && safe_hold, "the project not kept aside (%d, %u, %d)", had, proj_used, safe_hold);
     shot("safe-start");
@@ -907,7 +907,7 @@ static void sc_rescue(void)
     EXPECT(still && n1 == n0 && c1 == c0, "SAFE START: the project was overwritten (%u -> %u bytes)", n0, n1);
     press(B_HOME); tapkey(white_key[HK_SAVE]); release(B_HOME); wait_ms(3000);
     store_proj_find(&at1, &n1, &c1);
-    EXPECT(n1 == n0 && c1 == c0 && said_since(0, "AGAIN TO SAVE OVER IT"), "SAFE START: SAVE once wrote over the project");
+    EXPECT(n1 == n0 && c1 == c0 && said_since(0, "DE NOVO P/ SALVAR POR CIMA"), "SAFE START: SAVE once wrote over the project");
     /* 3.3.6: HOME held: OPEN NEW SAVE on white keys 1, 3, 5 (a key between), lit; the one asked again blinks; OPEN: back */
     press(B_HOME); wait_ms(300);
     int lit = tw_led[14 + white_key[HK_OPEN]] && tw_led[14 + white_key[HK_NEW]] && tw_led[14 + white_key[HK_SAVE]], other = 0;
@@ -917,7 +917,7 @@ static void sc_rescue(void)
     wait_ms(600); shot("home-keys");
     uint32_t m = msg_mark(); tapkey(white_key[HK_SAVE]); int on = 0, off = 0;   /* (a safe start: SAVE asks again) */
     for (int i = 0; i < 100; i++) { wait_ms(10); if (tw_led[14 + white_key[HK_SAVE]]) on++; else off++; }
-    EXPECT(on > 10 && off > 10 && said_since(m, "AGAIN TO SAVE OVER IT"), "SAVE asked again: its key does not blink (%d on, %d off)", on, off);
+    EXPECT(on > 10 && off > 10 && said_since(m, "DE NOVO P/ SALVAR POR CIMA"), "SAVE asked again: its key does not blink (%d on, %d off)", on, off);
     tapkey(white_key[HK_OPEN]); wait_ms(500); release(B_HOME); wait_ms(1500);   /* (OPEN instead: the saved one back) */
     EXPECT(!project_empty() && !safe_hold, "OPEN: the saved project not back");
 }
@@ -1123,7 +1123,7 @@ static void sc_vis(void)
     EXPECT(V.page == UI_VIS, "GLO let go: the visualiser did not come back");
     /* a save while it shows: the project written whole (sbuf lent back) */
     m = msg_mark(); save_project(1);                     /* (as the autosave: SAVE tapped is a page, it closes the visualiser) */
-    EXPECT(wait_msg(m, "SAVED", 4000), "a save while the visualiser shows: no PROJECT SAVED");
+    EXPECT(wait_msg(m, "SALVO", 4000), "a save while the visualiser shows: no PROJECT SAVED");
     EXPECT(vis_on && V.page == UI_VIS, "the visualiser gone after a save");
     wait_saved(3000); wait_ms(300);
     check_project_roundtrip("a save under the visualiser");
@@ -1138,17 +1138,17 @@ static void sc_vis(void)
     EXPECT(!vis_on && V.page == UI_TRACKS, "HOME again: the visualiser stayed");
     turn(ENC_SELECT, 2); wait_ms(100);
     tap(B_PLAY); wait_ms(300);
-    m = msg_mark(); proj_save_keys(); EXPECT(wait_msg(m, "SAVED", 4000), "no save"); wait_saved(3000); tap(B_HOME); wait_ms(200);
+    m = msg_mark(); proj_save_keys(); EXPECT(wait_msg(m, "SALVO", 4000), "no save"); wait_saved(3000); tap(B_HOME); wait_ms(200);
     printf("[%8.3f]    style kept: %d\n", tw_s(), vis_style);
     /* 3.3.6: six styles; a style kept by 3.0-3.3.5 (twelve) finds its place, the six taken out the oscilloscope */
-    EXPECT(VIS_N == 6 && !strcmp(vis_name[vis_from12[0]], "OSCILLOSCOPE") && !strcmp(vis_name[vis_from12[1]], "SPECTRUM") && !strcmp(vis_name[vis_from12[4]], "VU METERS") &&
-           !strcmp(vis_name[vis_from12[7]], "LCD") && !strcmp(vis_name[vis_from12[10]], "WIRES") && !strcmp(vis_name[vis_from12[11]], BAILAO_PAREDAO ? "PAREDÃO" : "SLOOP") && vis_from12[2] == 0 && vis_from12[9] == 0,
+    EXPECT(VIS_N == 6 && !strcmp(vis_name[vis_from12[0]], "OSCILOSCÓPIO") && !strcmp(vis_name[vis_from12[1]], "ESPECTRO") && !strcmp(vis_name[vis_from12[4]], "MEDIDORES VU") &&
+           !strcmp(vis_name[vis_from12[7]], "LCD") && !strcmp(vis_name[vis_from12[10]], "CORDAS") && !strcmp(vis_name[vis_from12[11]], BAILAO_PAREDAO ? "PAREDÃO" : "SLOOP") && vis_from12[2] == 0 && vis_from12[9] == 0,
            "the twelve styles' places among the six");
     /* SAVE on the SONG pages (3.1.6): tapped, the song saved and the page kept, as SLOOP 2.8.5's SONG screen */
     /* (4.0, as SLOOP 2.8.5) SAVE tapped on TRACKS: the SONG screen; SAVE on it: saved, the screen kept */
     tap(B_SAVE); wait_ms(700); EXPECT(sticky == PG_SONG2, "SAVE tapped: not the SONG screen (%d)", sticky);
     tap(B_SAVE); wait_ms(300); EXPECT(sticky == PG_PROJ, "SAVE on SONG: not PROJECT (page %d)", sticky);   /* (4.0.6) */
-    m = msg_mark(); turn(ENC_KNOB1, 1); EXPECT(wait_msg(m, "SAVED", 4000) && sticky == PG_PROJ, "PROJECT > SAVE: not saved (page %d)", sticky); wait_saved(3000);
+    m = msg_mark(); turn(ENC_KNOB1, 1); EXPECT(wait_msg(m, "SALVO", 4000) && sticky == PG_PROJ, "PROJECT > SAVE: not saved (page %d)", sticky); wait_saved(3000);
     tap(B_HOME); wait_ms(300); EXPECT(sticky == PG_TRACKS && !vis_on, "HOME from the SONG pages: not TRACKS");
 }
 /* serve: the twin as an FM-1 on stdin / stdout for the web editor in a browser (tests/editor_e2e.js): each line
@@ -1235,7 +1235,7 @@ static void sc_editor2(void)
     /* the song */
     raw[0] = 0; raw[1] = 2; raw[2] = 8; raw[3] = 0;
     uint8_t *e = raw + 4; memset(e, 0, 16); e[0] = 0; e[3] = 0; e[4] = 1; e[8] = 4; e[11] = 2; e[12] = 3;
-    EXPECT(tw_ed(ED_SONG, raw, 4 + 16, rep, &rn, 2000) == ED_SONG && rep[1] == 2 && Q.song_len == 8 && Q.song[1].bar == 4 && Q.song[1].pat[1] == 3, "SONG");
+    EXPECT(tw_ed(ED_SONG, raw, 4 + 16, rep, &rn, 2000) == ED_SONG && rep[1] == 2 && Q.song_len == 8 && Q.song[1].bar == 4 && Q.song[1].pat[1] == 3, "MÚSICA");
     /* the settings */
     raw[0] = HS_ACCEL; raw[1] = 0; EXPECT(tw_ed(ED_HOME, raw, 2, rep, &rn, 2000) == ED_HOME && hs[HS_ACCEL] == 0 && rep[HS_ACCEL] == 0, "HOME");
     raw[0] = 41; raw[1] = 4; tw_ed(ED_HOME, raw, 2, rep, &rn, 2000); EXPECT(dly_div == 4, "HOME: the delay's division");
@@ -1262,13 +1262,13 @@ static void sc_banksave(void)
         keydown(3); keydown(7); wait_ms(120);
         uint32_t m = msg_mark(); save_project(1);
         wait_ms(40); keyup(3); keydown(5);                   /* (a note begun during the save, too) */
-        EXPECT(wait_msg(m, "SAVED", 5000), "sound %s: no PROJECT SAVED", gb_presets[i].name);
+        EXPECT(wait_msg(m, "SALVO", 5000), "sound %s: no PROJECT SAVED", gb_presets[i].name);
         wait_saved(5000); keyup(7); keyup(5); wait_ms(60); saves++;
     }
     for (int tx = 1; tx <= 12; tx++) {                       /* the texture's sources (the user slots among them) */
         S.tx[0] = (uint8_t)tx; S.tx[1] = 100;
         uint32_t m = msg_mark(); save_project(1);
-        EXPECT(wait_msg(m, "SAVED", 5000), "texture %d: no PROJECT SAVED", tx); wait_saved(5000); saves++;
+        EXPECT(wait_msg(m, "SALVO", 5000), "texture %d: no PROJECT SAVED", tx); wait_saved(5000); saves++;
     }
     printf("[%8.3f]    banksave: %d saves\n", tw_s(), saves);
 }
@@ -1555,7 +1555,7 @@ static void sc_savecrackle(void)
     for (int k = 0; k < 3; k++) {                                      /* SAVE + a key held 1.5 s: a pattern and the project */
         seq_step_toggle(&Q, 3, 4 + k, 0, 100); wait_ms(100);
         press(B_SAVE); wait_ms(200); keydown(white_key[k]); wait_ms(1700); keyup(white_key[k]); wait_ms(100); release(B_SAVE);
-        if (said_since(0, "AGAIN")) { press(B_SAVE); wait_ms(200); keydown(white_key[k]); wait_ms(1700); keyup(white_key[k]); wait_ms(100); release(B_SAVE); }
+        if (said_since(0, "DE NOVO")) { press(B_SAVE); wait_ms(200); keydown(white_key[k]); wait_ms(1700); keyup(white_key[k]); wait_ms(100); release(B_SAVE); }
         wait_ms(300); wait_saved(8000); wait_ms(300);
     }
     printf("[%8.3f]    3 pattern saves while playing: %u halves late\n", tw_s(), tw_underruns - u0);
@@ -1586,7 +1586,7 @@ static void sc_savecrackle(void)
     for (int k = 0; k < 30 && !waited; k++) {
         seq_step_toggle(&Q, 3, k % 16, 0, 100); wait_ms(100);
         press(B_HOME); tapkey(white_key[HK_SAVE]); release(B_HOME); wait_ms(300); wait_saved(8000); wait_ms(200);
-        waited = said_since(m, "SAVED WHEN YOU STOP");
+        waited = said_since(m, "SALVA QUANDO PARAR");
     }
     uint32_t dd = dark_halves - d0;
     printf("[%8.3f]    saves while playing until one must wait: %s, %u halves with the flash off\n", tw_s(), waited ? "it waits" : "never", dd);
@@ -1762,7 +1762,7 @@ static void sc_tour(void)
         { B_SEL, 3, "SEL" }, { B_ARP, 3, "ARP" }, { B_GLO, 10, "GLO" }, { B_SAVE, 5, "SAVE" }, { B_SEQ, 4, "SEQ" } };
     for (int pass = 0; pass < 2; pass++) {
         if (pass) { for (int t = 0; t < NTRK; t++) if (is_drum(t)) trk = t; printf("@@ ---- the drum track (%d)\n", trk); }
-        dumpv("TRACKS");
+        dumpv("TRILHAS");
         for (unsigned g = 0; g < sizeof G / sizeof *G; g++) {
             tap(B_HOME); wait_ms(200); char tg[32];
             for (int i = 0; i < G[g].n; i++) { tap(G[g].b); wait_ms(250); snprintf(tg, sizeof tg, "%s x%d", G[g].nm, i + 1); dumpv(tg); if (!pass && G[g].b == B_FX && i == 2) { tap(B_PLAY); wait_ms(900); shot("slicer"); tap(B_PLAY); } }
@@ -1804,7 +1804,7 @@ static void sc_lowend(void)
 static void sc_inst(void)
 {
     boot_wait(); wait_ms(3000);
-    static const char *L[] = { "BOOMBAP", "808", "ACOUSTIC", "GM KIT", "GRAND PNO", "UP BASS", "VIBES", "HORN STAB", "STRING STB", "LOFI FLUTE", "SCRATCH" };
+    static const char *L[] = { "BOOMBAP", "808", "ACÚSTICO", "GM KIT", "GRAND PNO", "UP BASS", "VIBRA", "HORN STAB", "STRING STB", "LOFI FLUTE", "SCRATCH" };
     for (unsigned n = 0; n < sizeof L / sizeof *L; n++) {
         int np = preset_named(L[n]); if (np < 0) { printf("no %s\n", L[n]); continue; }
         int t = gb_presets[np].engine == ENG_DRUM ? 3 : 0;
@@ -1919,7 +1919,7 @@ static void sc_film2(void)
          * brass hook in the chorus only. FM bass in octaves, a poly synth on a pushed 3-3-2, the 80S kit with a big
          * reverb, a glass pad. 16 sections, then the last chord. Only the sound is written (film.wav, marks.txt) */
         seg_reset(116, 0);
-        set_sound(0, "FM BASS"); set_sound(1, "80S POLY"); set_sound(2, "SYN BRASS"); set_sound(3, "80S"); set_sound(4, "RADIO");
+        set_sound(0, "FM BASS"); set_sound(1, "80S POLY"); set_sound(2, "SYN BRASS"); set_sound(3, "80S"); set_sound(4, "RÁDIO");
         static const int CHV[6][3] = { { 57, 60, 64 }, { 57, 60, 65 }, { 55, 60, 64 }, { 55, 59, 62 }, { 57, 60, 65 }, { 55, 59, 62 } };   /* Am F C G F G */
         static const int CHC[6][3] = { { 57, 60, 65 }, { 55, 59, 62 }, { 57, 60, 64 }, { 57, 60, 64 }, { 57, 60, 65 }, { 56, 59, 64 } };   /* F G Am Am F E */
         static const int RTV[6] = { 45, 41, 48, 43, 41, 43 }, RTC[6] = { 41, 43, 45, 45, 41, 40 };
@@ -2044,7 +2044,7 @@ static void sc_film2(void)
          * C major 9, a sampled piano, an upright bass, vibes, a soft pad, the BOOMBAP kit. 64 bars arranged by
          * bringing tracks in and out on 4-bar boundaries, then a last chord. Only the sound is written (film.wav). */
         seg_reset(76, 18);
-        set_sound(0, "UP BASS"); set_sound(1, "LOFI KEYS"); set_sound(2, "VIBES"); set_sound(3, "BOOMBAP"); set_sound(4, "WARM PAD");
+        set_sound(0, "UP BASS"); set_sound(1, "LOFI KEYS"); set_sound(2, "VIBRA"); set_sound(3, "BOOMBAP"); set_sound(4, "WARM PAD");
         for (int t = 0; t < NTRK; t++) if (t != 3) seq_set_len(&Q, t, 64);
         seq_set_len(&Q, 3, 32);
         static const int CH[4][5] = { { 53, 57, 60, 64, 67 }, { 52, 55, 59, 62, 64 }, { 50, 53, 57, 60, 64 }, { 48, 52, 55, 59, 62 } };
@@ -2205,7 +2205,7 @@ static void sc_film2(void)
     } else if (!strcmp(seg, "rec96")) {
         /* dilla, 88: the drums late and loose, chords played in by hand, a little behind the beat: kept where they fell */
         seg_reset(88, 40);
-        set_sound(0, "UP BASS"); set_sound(1, "LOFI KEYS"); set_sound(2, "VIBES"); set_sound(3, "DUST"); set_sound(4, "WARM PAD");
+        set_sound(0, "UP BASS"); set_sound(1, "LOFI KEYS"); set_sound(2, "VIBRA"); set_sound(3, "POEIRA"); set_sound(4, "WARM PAD");
         lvl(0, .6f); lvl(1, .5f); lvl(2, .2f); lvl(3, .9f); lvl(4, .14f);
         seq_set_len(&Q, 0, 32); seq_set_len(&Q, 1, 32); seq_set_len(&Q, 3, 32);
         static const int RT[2] = { 41, 43 };
@@ -2280,7 +2280,7 @@ static void sc_film2(void)
     } else if (!strcmp(seg, "save")) {
         /* golden era, 92: BOOMBAP, an organ, an upright bass; the song, the 8 projects, a save */
         seg_reset(92, 26);
-        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBES"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
+        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBRA"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
         lvl(0, .62f); lvl(1, .3f); lvl(2, .2f); lvl(3, .9f); lvl(4, .2f);
         seq_set_len(&Q, 0, 32); seq_set_len(&Q, 1, 32); seq_set_len(&Q, 3, 32); seq_set_len(&Q, 2, 32);
         static const int CH[2][4] = { { 57, 60, 64, 67 }, { 55, 58, 62, 65 } };
@@ -2298,7 +2298,7 @@ static void sc_film2(void)
     } else if (!strcmp(seg, "hands") || !strcmp(seg, "vis6") || !strcmp(seg, "vis4")) {
         /* (launch video 3.3.6) the golden-era beat: HOME, SAVE and REC held (the keys that light); or the six visualisers */
         seg_reset(92, 26);
-        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBES"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
+        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBRA"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
         lvl(0, .62f); lvl(1, .3f); lvl(2, .2f); lvl(3, .9f); lvl(4, .2f);
         seq_set_len(&Q, 0, 32); seq_set_len(&Q, 1, 32); seq_set_len(&Q, 3, 32); seq_set_len(&Q, 2, 32);
         static const int CH[2][4] = { { 57, 60, 64, 67 }, { 55, 58, 62, 65 } };
@@ -2330,7 +2330,7 @@ static void sc_film2(void)
     } else if (!strcmp(seg, "screen")) {
         /* the same golden-era beat: SOUNDS turned through, the pictures of a sound */
         seg_reset(92, 26);
-        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBES"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
+        set_sound(0, "UP BASS"); set_sound(1, "JAZZ ORGAN"); set_sound(2, "VIBRA"); set_sound(3, "BOOMBAP"); set_sound(4, "SOFT KEYS");
         lvl(0, .62f); lvl(1, .3f); lvl(2, .2f); lvl(3, .9f); lvl(4, .2f);
         seq_set_len(&Q, 0, 32); seq_set_len(&Q, 1, 32); seq_set_len(&Q, 3, 32); seq_set_len(&Q, 2, 32);
         static const int CH[2][4] = { { 57, 60, 64, 67 }, { 55, 58, 62, 65 } };
@@ -2358,7 +2358,7 @@ static void sc_film(void)
     { snprintf(fn, sizeof fn, "%s/film.txt", tw_out); FILE *f = fopen(fn, "w"); if (f) { fprintf(f, "%.6f %.6f\n", f0, w0); fclose(f); } }
     /* the beat, while the logo draws itself */
     for (int t = 0; t < NTRK; t++) seq_clear(&Q, t);
-    set_sound(0, "UP BASS"); set_sound(1, "DUSTY PNO"); set_sound(2, "SCRATCH"); set_sound(3, "BOOMBAP"); set_sound(4, "VIBES");
+    set_sound(0, "UP BASS"); set_sound(1, "DUSTY PNO"); set_sound(2, "SCRATCH"); set_sound(3, "BOOMBAP"); set_sound(4, "VIBRA");
     base_from_sound(); ps_all();
     seq_set_bpm(&Q, 90.0f); Q.swing = 22;
     sm_set(&S.trk[0].level, 0.62f); sm_set(&S.trk[1].level, 0.42f); sm_set(&S.trk[2].level, 0.34f); sm_set(&S.trk[3].level, 0.9f); sm_set(&S.trk[4].level, 0.22f);
@@ -2576,7 +2576,7 @@ static void sc_sounds(void)
     /* a favourite: KNOB 4; kept a moment later; FAVS: its key */
     m = msg_mark(); turn(ENC_KNOB4, 1);
     EXPECT(us_fav[0] == FB_BASE + 2 || us_fav[1] == FB_BASE + 2 || us_fav[2] == FB_BASE + 2, "the voice is not a favourite");
-    EXPECT(wait_msg(m, "FAVOURITES KEPT", 6000), "the favourites were not kept");
+    EXPECT(wait_msg(m, "FAVORITOS GUARDADOS", 6000), "the favourites were not kept");
     wait_saved(4000);
     EXPECT(sb_goto(K_PAD + 1), "no PAD category");
     wait_ms(200); shot("sounds-pad");
@@ -2584,7 +2584,7 @@ static void sc_sounds(void)
     int pad = preset_of[trk];
     EXPECT(pad >= 0 && pad < gb_npresets && gb_presets[pad].kind == K_PAD, "PAD's fifth key: sound %d", pad);
     m = msg_mark(); turn(ENC_KNOB4, 1); turn(ENC_KNOB4, 1);
-    EXPECT(said_since(m, "ALREADY A FAVOURITE"), "a favourite added twice");
+    EXPECT(said_since(m, "JÁ É FAVORITO"), "a favourite added twice");
     EXPECT(sb_goto(SB_FAV), "no FAVS category");
     wait_ms(200); shot("sounds-favs");
     int at = -1, at2 = -1; for (int i = 0; i < US_NFAV; i++) { if (us_fav[i] == FB_BASE + 2) at = i; if (us_fav[i] == pad) at2 = i; }
@@ -2697,7 +2697,7 @@ static void sc_sections(void)
     seq_add(&Q, t, 6 * SEQ_TPS, SEQ_TPS, 69, 100);
     uint32_t m = msg_mark();
     press(B_SAVE); wait_ms(200); keydown(white_key[0]); wait_ms(1700); keyup(white_key[0]); wait_ms(200);
-    EXPECT(said_since(m, "AGAIN: SAVE INTO 1") && Q.t[t].pat[0].n == 2, "SAVE + 1 held over a saved pattern: no AGAIN (%d notes)", Q.t[t].pat[0].n);
+    EXPECT(said_since(m, "DE NOVO: SALVAR NO 1") && Q.t[t].pat[0].n == 2, "SAVE + 1 held over a saved pattern: no AGAIN (%d notes)", Q.t[t].pat[0].n);
     shot("sections-again");
     tapkey(white_key[0]); wait_ms(200); release(B_SAVE); wait_saved(5000);
     EXPECT(Q.t[t].pat[0].n == 2 && Q.t[t].pat[0].ev[0].note == 67 && Q.t[t].pat[0].ev[1].note == 69,
@@ -2754,7 +2754,7 @@ static void sc_oversave(void)
         tw_half_us = 6200; wait_ms(200); tw_half_us = 0;
         wait_ms(5500);                                     /* (CPU OVERLOAD said at most every 5 s) */
     }
-    EXPECT(said_since(0, "OVERLOAD"), "the CPU over its time: no CPU OVERLOAD said");
+    EXPECT(said_since(0, "NO LIMITE"), "the CPU over its time: no CPU OVERLOAD said");
     seq_step_toggle(&Q, 3, 2, 0, 100); wait_ms(100); save_and_wait();
     tap(B_PLAY); wait_ms(300);
 }

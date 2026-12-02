@@ -1,8 +1,10 @@
 # Glossário inglês → português
 
 Duas colunas de uso: **código** (identificadores: `snake_case`, sem acento, sem ç) e **tela** (maiúsculas, com
-acento, cabendo no espaço). Esta tabela é a semente de `ferramentas/dicionario.tsv` (ver `PLANO.md`, D2): mudou
-aqui, muda lá.
+acento, cabendo no espaço). A coluna "código" é a semente de `ferramentas/dicionario.tsv` (ver `PLANO.md`, D2).
+**A tela de verdade está em `ferramentas/textos_tela.tsv`** (a tabela que o `ferramentas/textos.py` aplica): onde
+ela e esta página discordarem, vale a tabela. Escolhas que viraram regra lá: OFF/ON → DESL/LIG, FILL → VIRADA,
+RATCHET → RAJADA, KEY → TOM, BAR(S) → COMP, REC READY → REC PRONTO, SONG REC → GRAVA MÚS.
 
 ## Jargão que fica como está
 
