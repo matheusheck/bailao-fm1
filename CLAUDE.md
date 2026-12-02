@@ -25,8 +25,9 @@ Fase 0 pronta (PLANO, seção 6): fork `matheusheck/bailao-fm1` (`origin`), `ups
 `toolchain/`, testes e firmware no Mac, firmware 3.4.4 idêntico ao oficial, gêmeo verde no CI. Fase 1 no branch
 `fase-1`: importação do SLOOP 2.8 desligada, fonte com acentos, tema BAILÃO, dados próprios (D5) e a abertura do
 paredão; textos da tela em português pela tabela `ferramentas/textos_tela.tsv` (menos nomes de preset e estilos
-dos kits, que vão na fase 2). Falta: SOBRE, instalador, docs. As escolhas do fork
-sobre o código do SLOOP 3 ficam como chaves em `app/bailao.h`. Quem faz o push é o Heckinho.
+dos kits, que vão na fase 2). Falta: o guia completo (`docs/GUIA.md`). As escolhas do fork
+sobre o código do SLOOP 3 ficam como chaves em `app/bailao.h`. Instalador e README já em português. Quem faz o
+push é o Heckinho.
 
 Comandos do dia a dia:
 

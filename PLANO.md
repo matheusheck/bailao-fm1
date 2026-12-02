@@ -250,18 +250,26 @@ idêntico ao do upstream. **✅ Fase 0 pronta.**
       temas do SLOOP 3 continuam, agora VERDE, ÂMBAR, CIANO, VERMELHO, SUAVE). As capturas do `make test` saem nele.
 - [x] Abertura do paredão e visualizador PAREDÃO (`app/vis.c`, `BAILAO_PAREDAO`); o código do barco ficou desligado
       no arquivo. Assinatura na tela: a reserva "POR HECKINHO / DO BAILE DO MULÚ" (`BAILAO_ASSINATURA`, D11).
-- [ ] SOBRE com versão e crédito: "BAILÃO 0.1 · POR MULÚ E HECKINHO · BASEADO NO SLOOP 3.4.4" (ou a reserva, D11).
+- [x] Versão e SOBRE: `BAILAO_VERSAO "0.1"` e `BAILAO_BASE "3.4.4"` em `app/bailao.h`; o `VERSION` do firmware é a
+      do BAILÃO (menu, instalador, editor). HOME segurado → SISTEMA: "BAILÃO · SLOOP 3.4.4" / 0.1. A assinatura fica
+      na abertura do paredão.
 - [x] Assinatura de dados própria (D5): projeto `BLA1`, sons do usuário `BLS1` (`app/store.c`); leitura das betas
       3.0–3.3.4 do SLOOP 3 desligada.
 
 Estado em 02/12/2026, branch `fase-1` (`39cd8fb`): `make test` e firmware passam no Mac, folga do firmware
 **7.688 bytes**; **CI verde**, gêmeo com 94 linhas `ok` e 0 falhas. Não testado no FM-1.
 
-Depois da tradução (ainda sem commit): `make test`, firmware e `textos.py checar` passam no Mac; folga do firmware
-**7.376 bytes** (o português custou ~310 bytes). O gêmeo ainda não rodou a tradução: ele confere muitas mensagens
-da tela, então é o CI que vai dizer se alguma expectativa dele ficou para trás.
-- [ ] Página instaladora só em pt-BR.
-- [ ] `LEIAME.md`, `docs/GUIA.md`, `docs/DIAGRAMA-DE-USO.md` v1 (com as telas reais).
+Tradução (`95c03ed`): `make test`, firmware e `textos.py checar` passam no Mac; folga do firmware **7.376 bytes**
+(o português custou ~310 bytes). No CI o gêmeo achou **1** expectativa para trás (o cenário `sounds` esperava
+"FM6 BANK SAVED"): corrigida na tabela, falta rodar o CI de novo.
+- [x] Página instaladora só em português (`web/installer.tmpl.html`: dicionário `pt`, sem os botões EN/FR, títulos,
+      links para o fork, texto adaptado: em construção, dados próprios, sem importar o SLOOP 2.8); o simulador do
+      build (`tests/install_sim.js`) espera a frase em português. Conferida no navegador: nenhum texto em inglês além
+      de nomes de botão de outros programas (DOWNLOAD MODE, BACK UP EVERYTHING). O teste no Chromium
+      (`tests/installer_e2e.js`, Playwright) ainda clica pelos textos em inglês e francês: fica para depois.
+- [x] `README.md` em português, sobre o BAILÃO (a página do repositório no GitHub).
+- [ ] `docs/GUIA.md` (o guia completo em português; o `docs/GUIDE.md` do SLOOP 3 é a base) e
+      `docs/DIAGRAMA-DE-USO.md` v1 com as telas reais.
 
 **Pronto quando:** as capturas de `build/shots/` estão todas em pt-BR e revisadas por você, os testes passam, e
 você instalou no FM-1, ligou e navegou pelas páginas.

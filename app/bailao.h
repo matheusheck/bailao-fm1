@@ -28,6 +28,10 @@
 #define BAILAO_PAREDAO 1
 #endif
 
+/* A versão do BAILÃO (fw/main.c VERSION: o menu SISTEMA, o instalador, o editor) e a do SLOOP 3 de onde ele veio */
+#define BAILAO_VERSAO "0.1"
+#define BAILAO_BASE "3.4.4"
+
 /* D11: a assinatura, embaixo do letreiro. "POR MULÚ E HECKINHO" (e a segunda linha vazia) só quando o Mulú topar;
  * até lá, a reserva, que dá o crédito sem falar por ele. */
 #ifndef BAILAO_ASSINATURA

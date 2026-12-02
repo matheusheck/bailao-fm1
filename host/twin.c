@@ -2512,7 +2512,7 @@ static void sc_sounds(void)
         EXPECT(tw_ed(ED_BANK, raw, 4 + k, rep, &rn, 2000) == ED_BANK, "BANK data %u", off);
     }
     m = msg_mark(); raw[0] = 4; raw[1] = 0; EXPECT(tw_ed(ED_BANK, raw, 2, rep, &rn, 5000) == ED_BANK, "BANK end");
-    EXPECT(wait_msg(m, "FM6 BANK SAVED", 4000), "no FM6 BANK SAVED");
+    EXPECT(wait_msg(m, "BANCO FM6 SALVO", 4000), "no FM6 BANK SAVED");
     wait_ms(800);
     EXPECT(fm6_bank_used == 0xFFFFFu && fb_ok(19) && !fb_ok(20), "the bank's voices: %X", fm6_bank_used);
     EXPECT(!strcmp(fb_name(0), "TWIN VC 1") && !strcmp(fb_name(19), "TWIN VC 20"), "the voices' names: '%s' '%s'", fb_name(0), fb_name(19));

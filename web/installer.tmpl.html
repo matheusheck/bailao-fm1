@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install SLOOP 3 · public beta · M-VAVE FM-1</title>
-<meta name="description" content="Install SLOOP 3, the free groovebox firmware for the M-VAVE FM-1, from your browser in a few guided steps.">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instale o BAILÃO · em construção · M-VAVE FM-1</title>
+<meta name="description" content="Instale o BAILÃO, o firmware livre de groovebox para funk e ritmos brasileiros no M-VAVE FM-1, pelo navegador, em poucos passos guiados.">
 <meta name="theme-color" content="#0f1014">
 <link rel="icon" href="data:image/png;base64,__MARK__">
 <style>
@@ -161,14 +161,14 @@ footer a{color:var(--ink2)}
 </style></head><body>
 
 <header class="top"><div class="wrap">
-<a class="brand" href="#top"><img src="data:image/png;base64,__MARK__" alt="">SLOOP 3</a>
+<a class="brand" href="#top"><img src="data:image/png;base64,__MARK__" alt="">BAILÃO</a>
 <span class="badge beta" data-t="beta">Public beta</span><span class="badge ver">v__VERSION__</span>
 <nav aria-label="Links">
-<a class="opt" href="https://github.com/isod89/sloop3-fm1/blob/main/docs/GUIDE.md" data-t="navGuide">Guide</a>
+<a class="opt" href="https://github.com/matheusheck/bailao-fm1/blob/main/docs/DIAGRAMA-DE-USO.md" data-t="navGuide">Guide</a>
 <a class="opt" href="https://isod89.github.io/sloop3-fm1/editor.html" data-t="navEditor">Web editor</a>
 <a class="opt" href="#help" data-t="navHelp">Help</a>
-<a class="opt" href="https://github.com/isod89/sloop3-fm1/issues/new/choose" data-t="navBug">Report a bug</a>
-<div class="lang" role="group" aria-label="Language"><button id="lang-en" aria-pressed="true">EN</button><button id="lang-fr" aria-pressed="false">FR</button></div>
+<a class="opt" href="https://github.com/matheusheck/bailao-fm1/issues" data-t="navBug">Report a bug</a>
+
 </nav>
 </div><div class="stripe"></div></header>
 
@@ -304,7 +304,7 @@ footer a{color:var(--ink2)}
 <div class="eyebrow" data-t="e5">Step 5 of 5</div>
 <h2 id="h5" data-t="h5">Install SLOOP 3</h2>
 <p class="sub" data-t="s5">About a minute. The FM-1 first checks the whole package, without erasing anything, then writes it.</p>
-<dl class="summary"><dt data-t="sumFw">Firmware</dt><dd>SLOOP 3 v__VERSION__ <span class="badge beta" data-t="beta">Public beta</span></dd><dt data-t="sumDev">Device</dt><dd id="sumDev">—</dd><dt data-t="sumBak">Backup</dt><dd id="sumBak">—</dd></dl>
+<dl class="summary"><dt data-t="sumFw">Firmware</dt><dd>BAILÃO v__VERSION__ <span class="badge beta" data-t="beta">Public beta</span></dd><dt data-t="sumDev">Device</dt><dd id="sumDev">—</dd><dt data-t="sumBak">Backup</dt><dd id="sumBak">—</dd></dl>
 <div class="note warn"><b data-t="keepT">During the install</b><span data-t="keepB">Don't unplug the FM-1, and keep this tab in front: browsers slow down tabs in the background.</span></div>
 <div class="buttons"><button class="btn primary big" id="go" disabled data-t="install">Install SLOOP 3</button></div>
 <div class="prog hide" id="iprog"><div class="row"><b id="ipct">0 %</b><span id="ieta"></span></div><div class="bar"><div id="fill"></div></div>
@@ -325,8 +325,8 @@ footer a{color:var(--ink2)}
 </div>
 <div class="buttons" style="display:flex;flex-wrap:wrap;gap:10px">
 <a class="btn primary" href="https://isod89.github.io/sloop3-fm1/editor.html" data-t="openEd">Open the web editor</a>
-<a class="btn" href="https://github.com/isod89/sloop3-fm1/blob/main/docs/GUIDE.md" data-t="readGuide">Read the guide</a>
-<a class="btn" href="https://github.com/isod89/sloop3-fm1/issues/new/choose" data-t="report">Report a bug</a>
+<a class="btn" href="https://github.com/matheusheck/bailao-fm1/blob/main/docs/DIAGRAMA-DE-USO.md" data-t="readGuide">Read the guide</a>
+<a class="btn" href="https://github.com/matheusheck/bailao-fm1/issues" data-t="report">Report a bug</a>
 </div>
 <div class="note info"><b data-t="from28T">Coming from SLOOP 2.8?</b><span data-t="from28B">At its first start, SLOOP 3 opens what SLOOP 2.8 left: your sections become patterns, and your presets, favourites, samples, SYN kits, FM6 bank and settings come along. SLOOP 2.8's data is only read, never written.</span></div>
 </section>
@@ -363,7 +363,7 @@ __FWPKG__
 const AREA = Uint8Array.from(atob("__AREA__"), c => c.charCodeAt(0));
 const VERSION = "__VERSION__";
 const W = typeof window !== 'undefined' ? window : {};
-/* ---------------------------------------------------------------- the words (English, French) */
+/* ---------------------------------------------------------------- the words (English, French; BAILÃO: e português, o único usado) */
 const L = {
 en: {
   e1: 'Step 1 of 5', e2: 'Step 2 of 5', e3: 'Step 3 of 5', e4: 'Step 4 of 5', e5: 'Step 5 of 5',
@@ -468,21 +468,101 @@ fr: {
   foot3: 'm-bootloader et M-Flasher sont de Julius Vitkauskas (licence MIT) : <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> · <a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a>. Cette page ne contient aucun de leurs codes : elle parle au MIDI MODE de m-bootloader comme sa spécification le décrit.',
   foot4: 'Respect de ta vie privée : cette page n\'envoie rien nulle part, sauf à ton FM-1.',
   heroAlt: 'Le M-VAVE FM-1 avec SLOOP 3', playAlt: 'Le bouton PLAY du FM-1'
+},
+pt: {
+  e1: 'Passo 1 de 5', e2: 'Passo 2 de 5', e3: 'Passo 3 de 5', e4: 'Passo 4 de 5', e5: 'Passo 5 de 5',
+  ready: 'Ponha o FM-1 em MIDI MODE, ligue o cabo e clique em Conectar.',
+  noport: 'Nenhum FM-1 em MIDI MODE encontrado. Aparelhos MIDI vistos: {n}.',
+  noportFix: 'Confira se o FM-1 mostra MIDI MODE e se o cabo passa dados. Tente outro cabo ou outra porta USB, sem hub, e feche outros programas de música. A página continua procurando.',
+  running: 'O FM-1 está rodando um firmware, não o MIDI MODE do m-bootloader.',
+  runningFix: 'Desligue e ligue de novo segurando PLAY, escolha MIDI MODE e aperte PLAY. Ele é achado sozinho. Não aparece o menu? Instale o m-bootloader (passo 2).',
+  found: 'FM-1 encontrado: ', reading: '. Lendo a chave do chip...', notmb: 'Quem responde não é o m-bootloader. Nada foi enviado.',
+  mb: 'm-bootloader ', stage: ' (na RAM)', key: ', chave do chip 0x', badpkg: 'O pacote não confere ({e}). Nada foi enviado.',
+  fwready: 'Conectado. O BAILÃO está pronto para este FM-1 ({n} bytes, cifrados para o chip dele).',
+  devMeta: 'm-bootloader {v} · chave do chip {k} · flash {f}',
+  noans: 'O FM-1 não responde.', noansFix: 'Desligue e ligue de novo segurando PLAY, escolha MIDI MODE e clique em Conectar outra vez. Ainda nada: feche o que pode estar usando o MIDI (outra aba com o editor ou com esta página, o M-Flasher, um programa de música), ou feche o navegador inteiro e abra esta página de novo; o Edge também funciona.',
+  inst: 'Instalando... Não desconecte o FM-1 e deixe esta aba na frente.', check: 'Conferindo o pacote', write: 'Gravando o BAILÃO',
+  done: 'Instalado! O FM-1 reinicia no BAILÃO.',
+  refused: 'O FM-1 recusou o pacote (código {c}).', intact: ' Nada foi gravado: o FM-1 está como antes.', refusedFix: 'Desligue e ligue em MIDI MODE, recarregue esta página e tente de novo. Se acontecer de novo, conte para a gente o código.',
+  bstart: 'Fazendo o backup da flash inteira (1 MB)... Nada é gravado.', bdone: 'Backup salvo nos seus downloads: ',
+  bfail: 'O backup parou (sem resposta em 0x{a}).', bfailFix: 'Este m-bootloader talvez não responda a leituras. Faça o backup com o M-Flasher e marque a caixa abaixo.',
+  nomidi: 'Este navegador não conversa com aparelhos MIDI.', err: 'Erro: ', denied: 'O acesso ao MIDI não foi permitido.', deniedFix: 'Clique no ícone à esquerda do endereço, permita os aparelhos MIDI para este site e clique em Conectar de novo.',
+  left: 'faltam {s}', kb: '{a} de {b} KB', bakNone: 'Não feito aqui (você tem um do M-Flasher)', bakFile: 'Salvo: {n}',
+  leave: 'O BAILÃO está sendo instalado. Sair agora interrompe.', hidden: 'Deixe esta aba na frente durante a instalação: os navegadores deixam as abas de trás mais lentas.',
+  chkBrowser: 'Chrome ou Edge', chkMidi: 'Web MIDI', chkSecure: 'Página segura', chkNo: 'indisponível',
+  block: '<b>Este navegador não consegue instalar o BAILÃO.</b> Abra esta página no <b>Chrome</b> ou no <b>Edge</b>, num computador (ou no Chrome do Android).',
+  beta: 'Em construção', navGuide: 'Como usar', navEditor: 'Editor web', navHelp: 'Ajuda', navBug: 'Avisar de um erro',
+  heroBadge: 'Em construção · grátis', heroTitle: 'Instale o <span>BAILÃO</span> no seu FM-1',
+  heroLead: 'O BAILÃO transforma o M-VAVE FM-1 num paredão de bolso: groovebox completa para o funk e os ritmos brasileiros, com bateria, grave, acordes, melodia e efeitos, e um sequenciador que faz tudo rodar em loop. Tudo em português. Esta página instala para você, passo a passo, pelo navegador.',
+  fact1: 'Uns 10 minutos na primeira vez, 1 minuto para atualizar', fact2: 'Um backup completo antes de gravar qualquer coisa', fact3: 'Nada para instalar no seu computador',
+  heroCap: 'O FM-1 (imagem 3D do SLOOP 3, de onde o BAILÃO veio)',
+  r1: 'Antes de começar<small>Em construção: o que isso quer dizer</small>', r2: 'A rede de segurança<small>m-bootloader, uma vez só</small>', r3: 'Conectar<small>MIDI MODE, USB</small>',
+  r4: 'Backup<small>Seu FM-1, do jeito que está</small>', r5: 'Instalar<small>Cerca de 1 minuto</small>', r6: 'Tocar<small>O seu primeiro minuto</small>',
+  h1: 'Antes de começar', s1: 'O BAILÃO é novinho. Veja o que esperar e do que você precisa.',
+  betaT: 'O BAILÃO está em construção', betaB: 'Ele é o SLOOP 3 (uma beta pública) com a alma do BAILE, em português. Ainda não foi testado em muitos FM-1: você pode encontrar erros. Faça backup e não conte com ele num show ainda. Achou um problema? <a href="https://github.com/matheusheck/bailao-fm1/issues">Conte para a gente</a>: cada aviso deixa ele melhor.',
+  stableT: 'Prefere algo já testado?', stableB: 'O SLOOP, de onde o BAILÃO veio, tem as páginas dele: <a href="https://isod89.github.io/sloop-fm1/">SLOOP 2.8</a> (estável) e <a href="https://isod89.github.io/sloop3-fm1/">SLOOP 3</a>. Com o backup desta página, você volta para o que tinha quando quiser.',
+  needT: 'Você precisa de', need1: 'Um <b>M-VAVE FM-1</b> e um <b>cabo USB de dados</b> (cabo só de carga não funciona), ligado direto no computador.',
+  need2: '<b>Chrome</b> ou <b>Edge</b> no Windows, macOS, Linux ou ChromeOS (ou o Chrome do Android).', need3: 'O FM-1 alimentado pela USB o tempo todo.',
+  upT: 'Vem do SLOOP 3?', upB: 'O BAILÃO guarda os dados dele com assinatura própria: começa com um projeto vazio e não lê os projetos nem os sons do SLOOP 3. <b>Antes de instalar:</b> guarde seus projetos com o <a href="https://isod89.github.io/sloop3-fm1/editor.html">editor web do SLOOP 3</a> (Projects, <b>BACK UP EVERYTHING</b>). O backup desta página também guarda tudo.',
+  ack: 'Entendo que o BAILÃO está em construção, que instalo por minha conta e risco, e que vou guardar um backup do meu FM-1.',
+  time1: 'A instalação completa: uns 10 minutos na primeira vez.', cont: 'Continuar', back: '← Voltar',
+  h2: 'A rede de segurança: m-bootloader', s2: 'O BAILÃO se instala pelo m-bootloader, um programinha livre que fica embaixo do firmware. Se uma instalação for interrompida, o FM-1 abre um menu de socorro em vez de travar. Você instala ele uma vez só.',
+  haveT: 'Já está aí? Confira em 10 segundos', have1: 'Desligue o FM-1.', have2: 'Segure <kbd>PLAY</kbd> e ligue. Mantenha o dedo por um segundo.', have3: 'Apareceu um menu com <b>BOOT APP</b>, <b>DOWNLOAD MODE</b> e <b>MIDI MODE</b>? Então ele está aí.',
+  yesT: 'Vejo o menu', yesB: 'O m-bootloader está instalado. Vá para a conexão.', noT: 'Sem menu, ou não sei', noB: 'Instale o m-bootloader primeiro. A gente guia você.',
+  w1tag: 'Recomendado · Windows, macOS, Linux', w1T: 'Com o M-Flasher',
+  w1a: 'Baixe o <b>M-Flasher</b> e o <code>fm1-uboot.boot</code> (links acima). <span class="dim small">Windows: abra o <code>M-Flasher.exe</code> como administrador (ele não é assinado: <i>Mais informações → Executar assim mesmo</i>). macOS: <i>Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim</i>.</span>',
+  w1b: 'Ligue o FM-1 no computador e clique em <b>DOWNLOAD MODE</b> no M-Flasher (ou, com o SLOOP 2.8, segure <kbd>OCT-</kbd> e <kbd>OCT+</kbd> por 5 segundos). A tela não muda; o computador vê um disco chamado <code>WL82 UBOOT1.00</code>. <b>Se o Windows oferecer formatar, clique em Cancelar.</b>',
+  w1c: 'Faça o <b>backup</b> do FM-1 inteiro com o M-Flasher e guarde o arquivo: ele devolve o seu FM-1 exatamente como está hoje.',
+  w1d: 'Instale o bootloader com o <code>fm1-uboot.boot</code>. Só a área de partida é gravada: o seu firmware atual continua.',
+  w1e: 'Desligue e ligue o FM-1 segurando <kbd>PLAY</kbd>: o menu aparece.',
+  w2tag: 'Outro jeito · FM-1 com o firmware da M-VAVE', w2T: 'Com o app M-UPGRADE da M-VAVE',
+  w2a: 'Baixe o <code>fm1-uboot.fwsc</code> da <a href="https://github.com/jvitkauskas/m-bootloader/releases/latest" target="_blank" rel="noopener">última versão do m-bootloader</a>, abra no M-UPGRADE (feche antes os outros apps de MIDI) e rode a atualização. Só o bootloader é gravado. Na dúvida, prefira o M-Flasher, que também faz o backup completo.',
+  mbWarnT: 'Bom saber', mbWarnB: '<li>Mantenha a energia ligada enquanto o bootloader é gravado.</li><li>Os FM-1 vendidos desde o fim de 2026 têm outro chip de flash, o <b>UCUN UC25HQ80</b> (JEDEC <code>0xB36014</code>). O m-bootloader ainda não foi testado nele, e um desses FM-1 não reiniciou depois da instalação. Use o <b>M-Flasher 0.9.1 ou mais novo</b>, que avisa, e faça o backup dele antes. O BAILÃO aceita esse chip, mas também ainda não foi testado nele.</li><li>As atualizações oficiais da M-VAVE põem o bootloader delas de volta: depois de uma, refaça este passo.</li>',
+  mbDone: 'Pronto: vejo o menu',
+  h3: 'Conecte o seu FM-1', s3: 'Ligue o FM-1 em MIDI MODE, conecte o cabo e deixe a página achar ele.',
+  c1: 'Desligue o FM-1 e ligue de novo segurando <kbd>PLAY</kbd>.', c2: 'No menu, escolha <b>MIDI MODE</b> com <kbd>OCT-</kbd> / <kbd>OCT+</kbd> e aperte <kbd>PLAY</kbd>. A tela pede para conectar a USB.',
+  c3: 'Conecte no computador com o cabo USB e clique em <b>Conectar</b>. Quando o navegador pedir para controlar seus aparelhos MIDI, clique em <b>Permitir</b>.',
+  connect: 'Conectar', waitT: 'Procurando o seu FM-1…', waitB: 'Deixe ele em MIDI MODE e conectado. Ele é achado sozinho assim que aparecer.', devT: 'FM-1 conectado',
+  h4: 'Faça o backup do seu FM-1', s4: 'Uma cópia do FM-1 inteiro (1 MB), salva nos seus downloads. Nada é gravado. Com esse arquivo, o seu FM-1 sempre pode voltar a ser exatamente como agora.',
+  backup: 'Fazer o backup do meu FM-1', bdoneT: 'Backup salvo', haveBak: 'Já tenho um backup completo deste FM-1, feito com o M-Flasher.',
+  h5: 'Instale o BAILÃO', s5: 'Cerca de 1 minuto. O FM-1 confere o pacote inteiro primeiro, sem apagar nada, e depois grava.',
+  sumFw: 'Firmware', sumDev: 'Aparelho', sumBak: 'Backup', keepT: 'Durante a instalação', keepB: 'Não desconecte o FM-1 e deixe esta aba na frente: os navegadores deixam as abas de trás mais lentas.',
+  install: 'Instalar o BAILÃO', ph1: '1 · Conferência (nada apagado)', ph2: '2 · Gravação', ph3: '3 · Reinício',
+  h6: 'O BAILÃO está instalado', s6: 'O FM-1 reinicia no BAILÃO e o paredão se monta na tela. Suba o <b>MASTER</b> devagar e bom baile.',
+  f1T: 'Os sons', f1B: '<kbd>ALGORITHM</kbd> escolhe a trilha (sintes de 1 a 4, bateria na 5). <kbd>PRESETS</kbd> abre SONS, todos os sons por categoria.',
+  f2T: 'Gravar', f2B: '<kbd>REC</kbd> e toque nas teclas (ou <kbd>PLAY</kbd> antes). <kbd>EDIT</kbd> segurado + <kbd>OCT-</kbd> desfaz.',
+  f3T: 'Tocar ao vivo', f3B: 'Segure <kbd>FX</kbd> e toque uma tecla: um efeito. Segure <kbd>HOME</kbd>: abrir, novo e salvar acendem.',
+  openEd: 'Abrir o editor web', readGuide: 'Ver como usar', report: 'Avisar de um erro',
+  from28T: 'Vem do SLOOP 2.8?', from28B: 'O BAILÃO não importa os dados do SLOOP 2.8 (projetos, presets, favoritos, ajustes): eles continuam na flash, intocados, e no seu backup. Os samples do usuário (USR1–4) continuam valendo.',
+  details: 'Detalhes técnicos', helpT: 'Ajuda', helpS: 'As respostas para o que pode dar errado. Ainda travado? <a href="https://github.com/matheusheck/bailao-fm1/issues">Pergunte nas issues</a>.',
+  q1: '“Nenhum FM-1 encontrado”', a1: 'Confira se o FM-1 mostra MIDI MODE (passo 3) e se o cabo passa dados: tente outro cabo ou outra porta USB, sem hub. Feche os outros apps de MIDI (M-UPGRADE, editores, programas de música) e clique em Conectar de novo.',
+  q2: '“O FM-1 está rodando um firmware”', a2: 'Ele abriu o BAILÃO, ou outro firmware, em vez do menu. Desligue e ligue segurando <kbd>PLAY</kbd> por um segundo. Se o menu não aparecer, o m-bootloader ainda não está instalado (passo 2).',
+  q3: 'A instalação parou no meio', a3: 'Nada se perde. Nada é apagado antes de o pacote inteiro ser conferido. Se parar durante a gravação, o m-bootloader vê um firmware incompleto na próxima partida e abre o menu dele sozinho: recarregue esta página e instale de novo.',
+  q4: 'O navegador nunca pede acesso ao MIDI', a4: 'Use o Chrome ou o Edge. Clique no ícone à esquerda do endereço, abra as configurações do site e permita os aparelhos MIDI. Depois recarregue a página.',
+  q5: 'O backup para', a5: 'Algumas versões do m-bootloader não respondem a leituras. Faça o backup com o M-Flasher (passo 2) e marque “Já tenho um backup completo”.',
+  q6: 'O BAILÃO não liga, ou liga mal', a6: 'Segure <kbd>OCT-</kbd> ao ligar: <b>RESGATE</b>. <kbd>PLAY</kbd> abre com um projeto vazio (o seu projeto salvo fica guardado). Ou segure <kbd>PLAY</kbd> para o menu do m-bootloader e instale de novo. Depois conte para a gente o que a tela mostrava.',
+  q7: 'Voltar ao SLOOP ou ao firmware da M-VAVE', a7: 'Restaure o seu backup com o M-Flasher (segure <kbd>REC</kbd> ao ligar para o modo de download). O FM-1 volta exatamente como estava na hora do backup. O que você fez no BAILÃO depois não vai junto: salve antes em arquivo com o editor web.',
+  q8: 'Atualizar o BAILÃO depois', a8: 'Abra esta página de novo: passos 3 a 5, cerca de 1 minuto. O seu projeto e os seus sons ficam.',
+  foot1: '<b>BAILÃO</b> é software livre (GPL-3.0): <a href="https://github.com/matheusheck/bailao-fm1">github.com/matheusheck/bailao-fm1</a>. Por Heckinho, nascido do BAILE do Mulú, feito sobre o SLOOP 3 do isod89. Em construção. Não é oficial: nem feito, nem aprovado, nem apoiado pela M-VAVE. Instalar firmware de terceiros é por sua conta e risco.',
+  foot2: 'A base: <a href="https://github.com/isod89/sloop3-fm1">SLOOP 3</a> (e o estável <a href="https://github.com/isod89/sloop-fm1">SLOOP 2.8</a>). A inspiração: <a href="https://github.com/arrastao/baile-fm1">BAILE</a>.',
+  foot3: 'O m-bootloader e o M-Flasher são do Julius Vitkauskas (licença MIT): <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> · <a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a>. Esta página não tem nenhum código deles: ela fala com o MIDI MODE do m-bootloader como a especificação dele descreve.',
+  foot4: 'Sua privacidade: esta página não manda nada para lugar nenhum, só para o seu FM-1.',
+  heroAlt: 'O M-VAVE FM-1', playAlt: 'O botão PLAY do FM-1'
 }};
 const $ = id => document.getElementById(id);
-let lang = 'en';
+let lang = 'pt';                                     /* (BAILÃO: a página é só em português) */
 const T = new Proxy({}, { get: (_, k) => (L[lang] && L[lang][k] !== undefined ? L[lang][k] : L.en[k]) });
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 /* the page's own English, kept to switch back */
 const EN = {};
 function setLang(l) {
-  lang = l === 'fr' ? 'fr' : 'en';
+  lang = 'pt';
   if (document.documentElement) document.documentElement.lang = lang;
   for (const e of (document.querySelectorAll ? document.querySelectorAll('[data-t]') : [])) {
     const k = e.dataset.t; if (!(k in EN)) EN[k] = e.innerHTML;
-    e.innerHTML = lang === 'fr' && L.fr[k] !== undefined ? L.fr[k] : EN[k];
+    e.innerHTML = L[lang][k] !== undefined ? L[lang][k] : EN[k];
   }
-  for (const e of (document.querySelectorAll ? document.querySelectorAll('[data-t-alt]') : [])) { const k = e.dataset.tAlt; if (!('alt:' + k in EN)) EN['alt:' + k] = e.alt; e.alt = lang === 'fr' && L.fr[k] ? L.fr[k] : EN['alt:' + k]; }
+  for (const e of (document.querySelectorAll ? document.querySelectorAll('[data-t-alt]') : [])) { const k = e.dataset.tAlt; if (!('alt:' + k in EN)) EN['alt:' + k] = e.alt; e.alt = L[lang][k] ? L[lang][k] : EN['alt:' + k]; }
   for (const b of ['en', 'fr']) { const x = $('lang-' + b); if (x && x.setAttribute) x.setAttribute('aria-pressed', String(b === lang)); }
   try { localStorage.setItem('sloop3-lang', lang); } catch (e) {}
   syscheck(); refresh();
@@ -715,9 +795,6 @@ $('n3').onclick = () => go(4);
 $('n4').onclick = () => go(5);
 for (const b of (document.querySelectorAll ? document.querySelectorAll('[data-back]') : [])) b.onclick = () => { if (!busy()) go(+b.dataset.back); };
 for (const b of (document.querySelectorAll ? document.querySelectorAll('[data-go]') : [])) b.onclick = () => { if (!busy()) go(+b.dataset.go); };
-$('lang-en').onclick = () => setLang('en');
-$('lang-fr').onclick = () => setLang('fr');
-let saved = null; try { saved = localStorage.getItem('sloop3-lang'); } catch (e) {}
-setLang(saved || (/^fr/i.test(navigator.language || '') ? 'fr' : 'en'));
+setLang('pt');
 say(T.ready);
 </script></body></html>

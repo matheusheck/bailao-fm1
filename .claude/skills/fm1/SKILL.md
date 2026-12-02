@@ -159,6 +159,12 @@ copie o hábito. Emulador e gêmeo não provam que o M-UPGRADE, a flash real ou 
   ele não conhece: acrescente em `JARGAO` no próprio script.
 - Arquivos gerados (`app/engdesc.c`, `app/preset_data.c`, `engine/drumkits.c`): depois de rodar o gerador, rode o
   `aplicar` de novo.
+- O gêmeo espera mensagens por **pedaço** (`wait_msg(m, "FM6 BANK SAVED")`, `said_since`): ao traduzir uma frase,
+  ponha na tabela também o pedaço que ele procura. Para achar os que faltam, procure em `host/twin.c` os textos em
+  maiúsculas passados a `wait_msg`/`said_since`/`said` que não estão no lado português da tabela.
+- A página instaladora (`web/installer.tmpl.html`) é só português: o dicionário `pt` dentro dela. A versão que ela
+  mostra vem de `BAILAO_VERSAO` (`app/bailao.h`), lida pelo `fw/build.sh`. Para olhar: `.claude/launch.json` tem o
+  servidor `instalador` (o navegador interno do app não abre `file://`).
 
 ## Pegadinhas conhecidas
 

@@ -55,7 +55,7 @@ test $(wc -c < $O/fw.area) -le $((0x78000 - 0x4000)) || { echo "the area would r
 # (BAILÃO) quanto sobra em cada área da flash e da RAM (ferramentas/folgas.py)
 python3 ferramentas/folgas.py "$TC"
 # the installer page: through m-bootloader's MIDI MODE only (3.3.1: the way straight from SLOOP 2.8 is gone)
-VER=$(sed -n 's/^#define VERSION "\([^"]*\)".*/\1/p' fw/main.c)   # (3.4.2: the page says the firmware's own number)
+VER=$(sed -n 's/^#define BAILAO_VERSAO "\([^"]*\)".*/\1/p' app/bailao.h)   # (BAILÃO: a versão mora em app/bailao.h)
 python3 tools/mkpage.py $O/fw.area "$VER" $O/installer-fm1.html
 python3 tools/mkeditor.py web/editor.html > /dev/null
 cp web/editor.html $O/editor-sloop3.html

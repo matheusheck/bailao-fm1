@@ -75,7 +75,7 @@
 #include "../hal/fm1/uart.h"
 #include "../hal/fm1/irq.h"
 
-#define VERSION "3.4.4"
+#define VERSION BAILAO_VERSAO                    /* (BAILÃO; a base, BAILAO_BASE: app/bailao.h) */
 /* COLD: a function of the interface, run from the flash window (fw/ram.ld .xtext); never called while the window is
  * off (a save's flash work: fw/main.c's loop runs only the sound, the panel and the flash then) */
 #ifdef HOST
@@ -1530,13 +1530,13 @@ COLD static void fill_view(ui_view *v)
             for (int i = 0; i < 16; i++) tile(v, i, "", T_EMPTY, 0, 0);
             tile(v, HK_OPEN, "ABRIR", proj_used ? T_DIM : T_EMPTY, 0, 0);   /* (3.3.8: the project's keys work here too) */
             tile(v, HK_NEW, "NOVO", T_DIM, 0, 0);
-            tile(v, HK_SAVE, "SAVE", T_FRAME, 0, TRK_COL[trk]);
+            tile(v, HK_SAVE, "SALVAR", T_FRAME, 0, TRK_COL[trk]);
             for (int i = 0; i < 4; i++) {
                 int r = HOME_ROW[home_sec][i];
                 if (r == -2) { char c[8]; *put_u(c, (uint32_t)ml_count()) = 0; knob(v, i, "LIMPAR LEARN", ml_count() ? c : "NENHUM", -1, 0); continue; }
                 if (r == -3) { knob(v, i, "CALIBRAÇÃO", "", -1, 0); continue; }
                 if (r == -4) { knob(v, i, "COR", scr_color < UI_NTHEMES ? ui_theme_name[scr_color] : "SEUS", scr_color * 100 / UI_NTHEMES, 0); continue; }
-                if (r == -5) { knob(v, i, "VERSÃO", VERSION, -1, 0); continue; }
+                if (r == -5) { knob(v, i, "BAILÃO · SLOOP " BAILAO_BASE, VERSION, -1, 0); continue; }
                 if (r == -1) { v->knob[i].label = 0; continue; }
                 knob(v, i, HS_LABEL[r], home_value(r, b), hs[r] * 100 / HS_MAX[r], 0);
             }

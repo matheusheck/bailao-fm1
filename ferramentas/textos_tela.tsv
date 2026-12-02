@@ -447,6 +447,7 @@ REC STOPPED	GRAV PAROU
 OVERLOAD	NO LIMITE
 HOLD REC	SEGURE REC
 AGAIN: SAVE INTO 1	DE NOVO: SALVAR NO 1
+FM6 BANK SAVED	BANCO FM6 SALVO
 
 # --- lote 2: app/engdesc.c (motores e parâmetros), app/harmony.c (escalas e acordes), app/preset_data.c (categorias)
 # (app/engdesc.c e app/preset_data.c são gerados: depois de tools/mkengdesc.py ou tools/mkpresets.py, rode o aplicar)
