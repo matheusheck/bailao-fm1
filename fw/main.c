@@ -65,6 +65,7 @@
 #include "../app/harmony.h"
 #include "../app/engdesc.h"
 #include "../app/sloopimport.h"
+#include "../app/bailao.h"
 #include "../app/midi.h"
 #include "../app/edproto.h"
 #include "../app/psound.h"
@@ -4636,6 +4637,14 @@ COLD static int save_now(void)
         proj_feed();
     }
 }
+#if !BAILAO_IMPORTA_SLOOP28
+/* (BAILÃO, D10) o banco de sons do usuário vazio, como o us_from_sloop o deixava num aparelho sem SLOOP 2.8 */
+COLD static int banco_de_sons_vazio(uint8_t *banco)
+{
+    for (int k = 0; k < US_N; k++) us_put(banco, k, 0);
+    return 0;
+}
+#endif
 COLD __attribute__((noinline)) static void boot_flash(void)
 {
     /* the projects: SPI0 taken from the flash window (we run from RAM), the last project back */
@@ -4648,11 +4657,17 @@ COLD __attribute__((noinline)) static void boot_flash(void)
         {                                                 /* your sounds: ours, else SLOOP 2.8's user presets (once); first (3.1.2):
                                                            * a project's tracks on one of them are known as such when it loads */
             int n = store_sounds_load(sbuf, sizeof sbuf);
+#if BAILAO_IMPORTA_SLOOP28
             if (n != US_FILE && (n == US_LEN || n == US_FILE_FV || us_from_sloop(flash_read, sbuf + 4096, sbuf) >= 0)) {   /* (a bank without favourites or theme: SLOOP's, once) */
+#else
+            if (n != US_FILE && (n == US_LEN || n == US_FILE_FV || banco_de_sons_vazio(sbuf) >= 0)) {   /* (BAILÃO, D10: sem SLOOP 2.8, um banco vazio, como ele dava sem dados) */
+#endif
                 int had = n == US_FILE_FV;
                 us_from_bytes(sbuf, had ? n : US_LEN);        /* (the places used: the favourites check them) */
+#if BAILAO_IMPORTA_SLOOP28
                 if (!had) sloop_favs(flash_read, sbuf + 8000, us_fav);   /* its favourites */
                 sloop_theme(flash_read, sbuf + 8000, us_theme);         /* its colour theme */
+#endif
                 us_fav_put(sbuf);
                 if (!store_sounds_begin(sbuf, US_FILE)) { int r = ram_store_run(); n = r == 2 ? US_FILE : -1; }
             }
@@ -4675,6 +4690,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
                 if (save_now() == 2) { static char m[40]; char *p = put_s(m, "ONE PROJECT NOW: YOUR PROJECT "); p = put_u(p, (uint32_t)old + 1); *p = 0; boot_msg = m; }
             }
         }
+#if BAILAO_IMPORTA_SLOOP28
         if (!proj_used && !safe_start) {                  /* SLOOP 2.8's (never written by SLOOP 3): the project */
             uint8_t *b = (uint8_t *)fxmem;                /* (the delay's memory: free until the sound starts) */
             const uint8_t *secs[4]; int have = 0;
@@ -4714,6 +4730,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
             }
             memset(fxmem, 0, sizeof fxmem);
         }
+#endif
         BOOT_STEP(11);
         if (!safe_start && proj_used) load_project(0);
         if (safe_start && proj_used) safe_hold = 1;       /* (the empty project never over yours: saved only when asked twice, HOME) */
@@ -4725,6 +4742,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
         }
         slice_scan_all();                                 /* (SLICE's tables: BREAK, the user slots; before the sound) */
         BOOT_STEP(13);
+#if BAILAO_IMPORTA_SLOOP28
         {                                                 /* SYN1..SYN4: SLOOP's (else as SLOOP starts them); its MIDI */
             int n = sloop_obj(flash_read, 0, sbuf, 3840u);
             if (n > 0 && sloop_synkits(sbuf, n, gb_dsyn, gb_dsyn_crush)) syn_src = 1;
@@ -4742,6 +4760,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
                 fm6_src = 1;
             }
         }
+#endif
         {                                                 /* yours, once saved from the editor (app/xbank.h): over SLOOP 2.8's */
             uint32_t u;
             if (!flash_read(XB_SYN_AT, sbuf, XB_SYN_LEN) && !xb_check(sbuf, XB_SYN_LEN, 0, 0)) {
@@ -4752,6 +4771,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
         }
         BOOT_STEP(14);
         BOOT_STEP(15);
+#if BAILAO_IMPORTA_SLOOP28
         sloop_set ss;                                     /* none of ours yet: SLOOP 2.8's menu and calibration */
         if (!home_had && sloop_settings(flash_read, sbuf, &ss)) {
             hs[HS_LOWCUT] = ss.lowcut; hs[HS_LIGHTS] = ss.lights; hs[HS_KEYS] = ss.keys; hs[HS_NOTES] = ss.notes;
@@ -4761,6 +4781,7 @@ COLD __attribute__((noinline)) static void boot_flash(void)
             if (ss.cal && !panel_map(ss.btn, ss.enc, ss.dir)) { cal_ok = 1; memcpy(cal_btn, ss.btn, 14); memcpy(cal_enc, ss.enc, 7); memcpy(cal_dir, ss.dir, 7); }
             home_apply();
         }
+#endif
     }
 }
 

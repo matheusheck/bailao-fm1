@@ -95,9 +95,13 @@ copie o hábito. Emulador e gêmeo não provam que o M-UPGRADE, a flash real ou 
 
 ## Flash: o espaço é o recurso mais escasso
 
-- 1 MB no total. **Firmware e banco de samples estão lotados**: o firmware tem 440 bytes até o `BANK_AT` e o banco
-  (`assets/samples.bin`, 191.190 bytes) tem 298 até o `AREA_END`. Rode `python3 ferramentas/folgas.py` (o build já
-  roda) antes e depois de qualquer mudança.
+- 1 MB no total. **Firmware e banco de samples vivem no limite**: o SLOOP 3.4.4 chegou com 440 bytes livres antes
+  do `BANK_AT`; desligar a importação do SLOOP 2.8 (`app/bailao.h`) abriu 9.124. O banco (`assets/samples.bin`,
+  191.190 bytes) tem 298 até o `AREA_END`. Rode `python3 ferramentas/folgas.py` (o build já roda) antes e depois de
+  qualquer mudança, e diga no relato quanto a folga mudou.
+- Para tirar código do upstream, prefira **cortar a chamada** com uma chave em `app/bailao.h` (`#if`) a apagar o
+  arquivo: com `-ffunction-sections` e `--gc-sections`, o linker descarta o que ficou sem uso, e o arquivo do
+  upstream segue intacto para o sync. Confirme com `llvm-nm build/fw/ram.elf` que as funções sumiram.
 - Textos, kits, batidas e presets são constantes e moram na janela da flash, que faz **parte do firmware**: todo
   byte novo sai dos 440. Antes de crescer, abra espaço (decisão D10 do `PLANO.md`).
 - **Sample novo de fábrica só tirando outro**. Kit novo de funk sai na síntese (`gb_dsnd`, ~21 bytes por som)

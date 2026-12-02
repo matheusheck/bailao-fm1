@@ -202,28 +202,35 @@ código antes das batidas, a fase 3 pode vir logo depois da 0: o custo é o mesm
 
 Estado em 02/12/2026:
 
-- [ ] Fork no GitHub (`bailao-fm1`) e `origin` apontando para ele. **Falta** (ação sua, ou com o seu ok).
+- [x] Fork no GitHub: `matheusheck/bailao-fm1`, `origin` apontando para ele, branch `fase-0` enviado.
 - [x] Código do SLOOP 3.4.4 nesta pasta, `upstream` → `isod89/sloop3-fm1`.
 - [x] Toolchain pi32v2 LLVM `23.1.5-2` para macOS arm64 em `toolchain/` (SHA256 conferido; fora do git).
 - [x] `make test` passa no Mac (9 suítes, 0 falhas). Precisou de 2 correções de portabilidade, só para macOS: os
       nomes de seção ELF em `seq/seq.c` e `fw/unpack.c`, que o compilador da Apple recusa.
 - [x] `fw/build.sh` passa no Mac (Node instalado pelo Homebrew). O teste do instalador no Chromium
       (`INSTALLER_E2E`, Playwright) ainda não roda: falta instalar o Playwright.
-- [ ] `make twin`: **só roda no Linux** (usa símbolos de seção ELF, `objcopy` do GNU e `ucontext`). Vai rodar no CI.
+- [x] `make twin`: **só roda no Linux** (usa símbolos de seção ELF, `objcopy` do GNU e `ucontext`); passou no CI,
+      todos os cenários `ok`.
 - [x] **Build reproduzível**: o `fw.area` gerado no Mac é idêntico byte a byte ao `sloop3-3.4.4.area` do release
       oficial (SHA256 `8c6e4344…f828`), com as 2 correções aplicadas.
 - [x] Folgas medidas e impressas a cada build (`ferramentas/folgas.py`; resultado na seção 7).
 - [x] `CLAUDE.md`, a skill `fm1` e este plano na pasta.
 - [x] `ferramentas/dicionario.tsv` + `ferramentas/traduzir.py mostrar`: 111 arquivos C, 4.881 identificadores,
       140 de 1.694 pedaços cobertos (8 %), 2 colisões já achadas (`knob`/`pot`, `snd`/`sound`).
-- [ ] CI (`.github/workflows/testes.yml`: testes, firmware, dicionário, gêmeo): escrito, **roda quando o fork existir**.
+- [x] CI (`.github/workflows/testes.yml`: testes, firmware, dicionário, gêmeo): **verde** no fork (~7 min). O CI
+      antigo do SLOOP 3 (`test.yml`, só `make test`) continua lá e também passa.
 
 **Pronto quando:** testes e firmware passam no Mac e no CI, o gêmeo passa no CI, e o firmware sem mudanças é
-idêntico ao do upstream. Falta: fork + CI verde.
+idêntico ao do upstream. **✅ Fase 0 pronta.**
 
 ### Fase 1 — Cara de BAILÃO, tela em português (M)
 
 - [ ] **Abrir espaço primeiro (D10)**: sem isso, nada do resto cabe.
+  - [x] Passo 1, importação do SLOOP 2.8 desligada (`app/bailao.h`, `BAILAO_IMPORTA_SLOOP28 0`): folga do firmware
+        de 440 para **9.124 bytes**; `make test` e firmware passam no Mac. Falta o gêmeo no CI (branch `fase-1`).
+  - [ ] Passo 2, música demo: fica até a fase 2 (ela também ajusta os efeitos na partida; sai quando as batidas
+        entrarem).
+  - [ ] Passo 3, sets de samples: só se faltar espaço.
 - [ ] Fonte com Ã Õ Á Í Ó Ú Â Ô.
 - [ ] Todos os textos de tela em pt-BR + teste de "cabe no campo" + teste de "sem inglês".
 - [ ] Tema BAILÃO como padrão.
@@ -309,6 +316,9 @@ mas a janela faz parte do firmware: **todo byte novo come os 440 bytes**. O que 
 
 A partir do primeiro passo o firmware deixa de ser idêntico ao do upstream: a prova de "nada quebrou" passa a ser
 `make test` + gêmeo + folgas.
+
+**Depois do passo 1** (branch `fase-1`): firmware 274.524 de 283.648 bytes, **folga 9.124**; RAM slot com folga de
+1.080 bytes; o resto igual. O passo 2 ficou para a fase 2.
 
 ## 8. Riscos
 

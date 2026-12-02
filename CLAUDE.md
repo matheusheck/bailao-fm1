@@ -18,9 +18,10 @@ Fork do SLOOP 3 (`isod89/sloop3-fm1`) para o M-VAVE FM-1, com as batidas e as co
 
 ## Estado
 
-Fase 0 quase pronta (detalhes no PLANO, seção 6): código do SLOOP 3.4.4 aqui com `upstream`, toolchain em
-`toolchain/`, `make test` e `fw/build.sh` passando no Mac, firmware idêntico ao release oficial, folgas medidas,
-dicionário semeado, CI escrito. Falta: o fork no GitHub (`origin`) e o CI verde, que é onde o gêmeo roda.
+Fase 0 pronta (PLANO, seção 6): fork `matheusheck/bailao-fm1` (`origin`), `upstream` no SLOOP 3, toolchain em
+`toolchain/`, testes e firmware no Mac, firmware 3.4.4 idêntico ao oficial, gêmeo verde no CI. Fase 1 começou no
+branch `fase-1`: importação do SLOOP 2.8 desligada (`app/bailao.h`), folga do firmware de 440 → 9.124 bytes. As
+escolhas do fork sobre o código do SLOOP 3 ficam como chaves em `app/bailao.h`.
 
 Comandos do dia a dia:
 
