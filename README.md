@@ -7,7 +7,7 @@ tocando.
 
 **BAILÃO por Heckinho · nascido do BAILE do Mulú**
 
-![A abertura do BAILÃO: o paredão se monta e o letreiro acende](docs/abertura-paredao.png)
+![A abertura do BAILÃO: no verde, o paredão sobe e o título cai](docs/abertura-paredao.png)
 
 > **⚠ Em construção (versão 0.1, fase 1 de 5).** Ainda não tem release e ainda **não foi testado num FM-1 de
 > verdade**: só nos testes de PC e no gêmeo (o FM-1 simulado). Não instale para tocar em show. O andamento está no
@@ -18,8 +18,11 @@ tocando.
 - **Um SLOOP 3 brasileiro.** Toda a força dele continua aqui: 5 trilhas (4 sintetizadores e a bateria), 8 padrões
   por trilha, até 128 passos, gravação ao vivo com toque livre e por cima, 3 níveis de desfazer, camadas (segure um
   botão e toque), 27 efeitos para tocar ao vivo, música (song), áudio e MIDI pela USB, editor no navegador.
-- **Com a cara do BAILE.** Tema BAILÃO (fundo marrom, creme, violeta, ciano, rosa, laranja e a bateria amarela do
-  Tamborzão), a abertura do paredão, o visualizador PAREDÃO.
+- **Com a cara do BAILE.** Na trilha 5, com os kits TAMBORZÃO, VOLTMIX ou BOLHA, a bateria vira a tela do BAILE,
+  com o fundo na cor do kit. A abertura tem a estética do BAILE (verde, título rosa com relevo amarelo) e o paredão.
+  Tema BAILÃO nas outras telas (fundo marrom, creme, violeta, ciano, rosa, laranja e a bateria amarela).
+
+![A tela BAILE da bateria com os kits Tamborzão, Voltmix e Bolha](docs/tela-baile.png)
 - **Em português.** Tela, menus, mensagens, motores, escalas, acordes: tudo. O código também vai para o português
   (fase 3).
 - **Para o funk** (fase 2): as batidas do BAILE (Tamborzão, Voltmix, Beat Bolha) e mais Montagem, Mandelão, Funk
@@ -28,7 +31,8 @@ tocando.
 
 ## Como usar
 
-O FM-1 como uma caixa de LEGO, peça por peça: **[o diagrama de uso](docs/DIAGRAMA-DE-USO.md)**.
+O FM-1 como uma caixa de LEGO, peça por peça: **[o diagrama de uso](docs/DIAGRAMA-DE-USO.md)**. Tudo, tela por
+tela: **[o guia](docs/GUIA.md)**.
 
 ![As peças do BAILÃO no FM-1](docs/painel-lego.svg)
 
@@ -39,9 +43,10 @@ O FM-1 como uma caixa de LEGO, peça por peça: **[o diagrama de uso](docs/DIAGR
 | ✅ | O firmware compila no Mac e é idêntico ao SLOOP 3.4.4 oficial quando sem mudanças (prova de que a base é a certa) |
 | ✅ | Tela em português (falta o nome dos sons de fábrica, que mudam na fase 2) |
 | ✅ | Fonte com os acentos do português, tema BAILÃO, abertura e visualizador do paredão |
+| ✅ | Kits TAMBORZÃO, VOLTMIX e BOLHA (sintetizados) e a tela BAILE da bateria, com o fundo na cor do kit |
 | ✅ | Dados próprios na flash (um projeto do SLOOP 3 nunca é lido como se fosse do BAILÃO) |
 | ✅ | CI: testes de PC, firmware e o gêmeo a cada push |
-| ⏳ | Batidas e kits brasileiros, "liga e toca" (fase 2) |
+| ⏳ | Batidas de fábrica, mais kits brasileiros (Mandelão, Rave, Brega), "liga e toca" (fase 2) |
 | ⏳ | Instalador e editor web em português |
 | ⏳ | Teste num FM-1 de verdade |
 
@@ -86,7 +91,7 @@ Os textos da tela estão em [`ferramentas/textos_tela.tsv`](ferramentas/textos_t
 | `web/` | a página instaladora e o editor web |
 | `ferramentas/` | as ferramentas do BAILÃO (folgas, textos, dicionário, o desenho do painel) |
 | `tools/`, `tests/` | as ferramentas e os testes que vieram do SLOOP 3 |
-| `docs/` | o diagrama de uso, as imagens; `docs/GUIDE.md` é o guia do SLOOP 3 (em inglês), base do nosso guia |
+| `docs/` | o guia (`GUIA.md`), o diagrama de uso, as imagens; `docs/GUIDE.md` é o guia do SLOOP 3 (em inglês) |
 
 Para quem vai mexer no código: o [PLANO](PLANO.md) e a skill [`fm1`](.claude/skills/fm1/SKILL.md) (como trabalhar
 no FM-1 sem estragar nada).

@@ -50,12 +50,18 @@ Branco é o que você está mexendo; vermelho é gravando.
 3. ⬜ Cada tecla branca é uma batida: **1** TAMBORZÃO · **2** VOLTMIX · **3** BEAT BOLHA · **4** MONTAGEM ·
    **5** MANDELÃO… Tocando, ela entra na virada do compasso. **(fase 2)**
 
+> Já dá hoje: 🟡 **PRESETS** na trilha 5, categoria **KIT**, e no fim da lista os kits do BAILE: **TAMBORZÃO**,
+> **VOLTMIX** e **BOLHA** (a batida você monta na montagem 3).
+
 ## Montagem 3 — Monta o seu ritmo (o jeito BAILE)  ·  peças 🔵 🟪 ⬛ ⬜
 
 1. 🔵 **ALGORITHM** até a trilha **5**.
 2. 🟪 **SEQ** (toque): abre a grade **BATERIA**.
 3. ⬛ **Tecla preta**: escolhe o som (bumbo, caixa, chimbal…).
 4. ⬜ **Teclas brancas**: ligam e desligam os 16 passos desse som. Aceso = toca.
+
+> Com TAMBORZÃO, VOLTMIX ou BOLHA essa tela é a **tela BAILE**: o fundo na cor do kit, as 4 partes do kit (BUMBO,
+> ATAQUE, CONGA SLAP, CONGA GRAVE no Tamborzão) e a parte escolhida na faixa preta.
 5. 🟦 **OCT+**: vai para os passos 17–32 (se o padrão for maior que 16).
 
 ## Montagem 4 — Grava tocando (REC)  ·  peças 🔵 🟥 🟩 ⬜

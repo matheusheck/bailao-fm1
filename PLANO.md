@@ -270,8 +270,9 @@ Tradução (`95c03ed`): `make test`, firmware e `textos.py checar` passam no Mac
       de nomes de botão de outros programas (DOWNLOAD MODE, BACK UP EVERYTHING). O teste no Chromium
       (`tests/installer_e2e.js`, Playwright) ainda clica pelos textos em inglês e francês: fica para depois.
 - [x] `README.md` em português, sobre o BAILÃO (a página do repositório no GitHub).
-- [ ] `docs/GUIA.md` (o guia completo em português; o `docs/GUIDE.md` do SLOOP 3 é a base) e
-      `docs/DIAGRAMA-DE-USO.md` v1 com as telas reais.
+- [x] `docs/GUIA.md`: o guia completo em português (tela por tela, com a tela BAILE e os kits do BAILE), feito a
+      partir do `docs/GUIDE.md` do SLOOP 3 e conferido contra os textos do firmware. O diagrama de uso ganhou as notas
+      da tela BAILE e dos kits; as fotos das telas no diagrama ficam para quando houver FM-1 de verdade.
 
 **Pronto quando:** as capturas de `build/shots/` estão todas em pt-BR e revisadas por você, os testes passam, e
 você instalou no FM-1, ligou e navegou pelas páginas.
