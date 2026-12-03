@@ -1,0 +1,32 @@
+{
+  "comentario": "BAILÃO: os kits do BAILE, sintetizados (D3). tools/mkdrumkits.py lê este arquivo e põe os kits depois de todos os outros (números 46, 47, 48: nenhum número de kit antigo muda). Cada kit parte de um kit do SLOOP (base) e troca as pistas dadas aqui, nas unidades do facts.json: hz, semitons (bend) em ms (bt), hold/decay/nhold/ndec em ms, filt [modo, Hz, ressonância], trim em dB. Os campos que faltam vêm de PADRAO. A tela (cor, as 4 partes, os nomes dos pads) está em app/baile.c.",
+  "padrao": {"wave": null, "hz": 100, "bend": 0, "bt": 20, "hold": 0, "decay": 100, "tlev": 110, "t2": 0.0, "t2lev": 0,
+             "click": 0, "src": null, "nlev": 0, "nhold": 0, "ndec": 50, "filt": null, "fenv": 0.0, "hpf": null,
+             "chip": null, "drive": 0, "level": 0.0, "trim": 0.0},
+  "kits": [
+    {"name": "TAMBORZÃO", "style": "FUNK CARIOCA", "crush": 0, "base": "LATIN",
+     "lanes": {
+       "KICK":  {"wave": "sine", "hz": 56, "bend": 16, "bt": 28, "hold": 6, "decay": 300, "tlev": 124, "click": 44, "drive": 34, "trim": 2.0},
+       "SNARE": {"wave": "tri", "hz": 150, "bend": 7, "bt": 18, "hold": 4, "decay": 420, "tlev": 110, "t2": 1.6, "t2lev": 56, "click": 46,
+                 "src": "white", "nlev": 92, "nhold": 4, "ndec": 230, "filt": ["bp", 1600, 0.25], "drive": 28, "trim": 1.0},
+       "RIM":   {"wave": "sine", "hz": 440, "bend": 5, "bt": 8, "hold": 2, "decay": 110, "tlev": 112, "t2": 1.5, "t2lev": 36, "click": 64,
+                 "src": "white", "nlev": 56, "ndec": 28, "filt": ["bp", 3400, 0.3], "trim": 4.0},
+       "TOMLO": {"wave": "sine", "hz": 205, "bend": 3, "bt": 18, "hold": 4, "decay": 300, "tlev": 118, "t2": 1.5, "t2lev": 28, "click": 30}
+     }},
+    {"name": "VOLTMIX", "style": "FUNK MIAMI", "crush": 0, "base": "808",
+     "lanes": {
+       "KICK":  {"wave": "sine", "hz": 47, "bend": 14, "bt": 34, "hold": 10, "decay": 950, "tlev": 124, "click": 34, "drive": 24, "trim": 1.5},
+       "SNARE": {"wave": "tri", "hz": 195, "bend": 4, "bt": 12, "decay": 110, "tlev": 88, "t2": 1.75, "t2lev": 70, "click": 30,
+                 "src": "clap", "nlev": 118, "ndec": 210, "filt": ["bp", 1500, 0.35], "hpf": 500, "drive": 10, "trim": 3.0},
+       "RIM":   {"wave": "sine", "hz": 120, "bend": 10, "bt": 14, "hold": 2, "decay": 90, "tlev": 120, "click": 60, "drive": 30, "trim": 1.0}
+     }},
+    {"name": "BOLHA", "style": "BEAT BOLHA", "crush": 0, "base": "TRAP",
+     "lanes": {
+       "KICK":   {"wave": "sine", "hz": 58, "bend": 18, "bt": 26, "hold": 8, "decay": 420, "tlev": 124, "click": 52, "drive": 32, "trim": 2.0},
+       "SNARE":  {"wave": "tri", "hz": 235, "bend": 6, "bt": 10, "decay": 80, "tlev": 84, "t2": 1.7, "t2lev": 60, "click": 42,
+                  "src": "white", "nlev": 116, "nhold": 4, "ndec": 140, "filt": ["hp", 2200, 0.2], "drive": 22, "trim": 1.5},
+       "SNARE2": {"wave": "fm", "hz": 740, "bend": 14, "bt": 45, "hold": 2, "decay": 150, "tlev": 110, "t2": 2.0, "t2lev": 40, "click": 8},
+       "CHH":    {"src": "metal", "nlev": 116, "ndec": 34, "filt": ["bp", 9800, 0.45], "hpf": 7500, "click": 12, "trim": 19.5}
+     }}
+  ]
+}

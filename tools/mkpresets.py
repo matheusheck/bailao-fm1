@@ -71,6 +71,13 @@ SLICES = [('BREAK 16', [0, 2, 0, 0, 0, 0, 127, 127], [0, 127, 127, 30], [0, 0, 0
 for name, e, env, fx in SLICES:
     out.append('    { %-14s ENG_SLICE, K_FX, { %s }, { %s }, 0, 0, { %s }, { 0, 0, 0, 0 }, { -1, -1, -1, -1, -1, -1, -1, -1 }, %d },' % (
         '"%s",' % name, ', '.join(map(c, e)), ', '.join(map(c, env)), ', '.join(map(c, fx)), round(gains.get(name, 1.0) * 1000)))
+# (BAILÃO) os kits do BAILE (ferramentas/kits_bailao.json), também no fim: nenhum número de som muda. Os kits deles vêm
+# depois de todos os outros (GB_KIT_BAILAO: os 5 sampleados, os 32 sintetizados, USR1-4, USR3+4, SYN1-4)
+_bp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ferramentas', 'kits_bailao.json')
+if os.path.exists(_bp):
+    for i, kb in enumerate(json.load(open(_bp, encoding='utf-8'))['kits']):
+        out.append('    { %-14s ENG_DRUM, K_KIT, { %d, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, '
+                   '{ -1, -1, -1, -1, -1, -1, -1, -1 }, 1000 },' % ('"%s",' % kb['name'], len(facts['drum_kits']) + len(facts['synth_kits']) + i))
 out.append('};')
 out.append('const int gb_npresets = (int)(sizeof gb_presets / sizeof gb_presets[0]);')
 out.append('/* SLOOP\'s sounds, engine by engine in its order: ours (0xFF: not here) */')

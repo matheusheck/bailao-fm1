@@ -144,6 +144,18 @@ copie o hábito. Emulador e gêmeo não provam que o M-UPGRADE, a flash real ou 
   `INTER_BOLD=/caminho/Inter-Bold.otf python tools/mkfont.py app/fonts.c`. Caractere novo entra no fim de `CHARS`
   e no `glyph_of` de `app/gfx.c`; os 3 tamanhos custam ~330 bytes por letra acentuada.
 
+## Kits do BAILÃO e a tela BAILE
+
+- Os kits do BAILE (TAMBORZÃO, VOLTMIX, BOLHA) são receitas sintetizadas em `ferramentas/kits_bailao.json`, nas
+  unidades do `docs/sloop/facts.json` (Hz, semitons, ms, dB); cada kit parte de um kit do SLOOP (`base`) e troca só
+  as pistas dadas. Para mudar um som: edite o JSON e rode
+  `python3 tools/mkdrumkits.py engine/drumkits.c && python3 tools/mkpresets.py app/preset_data.c && python3 ferramentas/textos.py aplicar`.
+- Eles moram **depois de todos os kits** (`GB_KIT_BAILAO`, kits 46–48) e os presets deles no fim da lista: nenhum
+  número de kit ou de som antigo muda (projetos, editor web, gêmeo dependem disso). Kit novo: sempre no fim.
+- O volume dos kits: `KITS=1 ./build/sound_test` lista cada kit em dB (K-weighted); fique no meio da faixa dos outros.
+- A tela BAILE é uma variante de desenho da grade da bateria (`app/baile.c`, `v->baile_kit`): a cor, as 4 partes,
+  os nomes curtos dos pads e o desenho estão lá; os controles continuam os da grade em `fw/main.c`.
+
 ## Textos da tela
 
 - Texto de tela muda **na tabela** `ferramentas/textos_tela.tsv` (inglês → português, o texto inteiro entre

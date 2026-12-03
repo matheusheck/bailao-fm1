@@ -78,6 +78,7 @@ typedef struct {
                                                    (3.3.8) the step picked (-1 none), the sound picked's levels and ratchets (2 bits a step),
                                                    the sheet open (page_name its title) */
     const char *const *pad_names;
+    uint8_t baile_kit, baile_passos;               /* (BAILÃO, D12) UI_DRUMS: o kit do BAILE (1..3: a tela BAILE, app/baile.c), os passos do padrão */
     uint16_t pad_mute;                             /* the drum sounds muted (bit = pad) */
     ui_note nr[UI_NOTES_MAX]; uint8_t nr_n, nr_lo, nr_hi, nr_cur, nr_play, nr_cols, nr_bar;   /* UI_NOTES: the notes (x, len
                                                    in 64ths of the steps shown), the pitches shown, the step edited (0 .. nr_cols

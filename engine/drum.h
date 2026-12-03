@@ -28,8 +28,11 @@ enum { DN_NONE, DN_WHITE, DN_METAL, DN_CYM, DN_CHIP, DN_CLAP = 0x10 };
 #define GB_KIT_SAMPLED 5        /* ACOUSTIC DEEP TIGHT BRIGHT DUST: the GM set, as it is and treated */
 #define GB_KIT_USR (GB_KIT_SAMPLED + GB_NDKITS)   /* USR1..USR4: a user sample slot as a kit, USR3+4: one kit in two */
 #define GB_KIT_SYN (GB_KIT_USR + 5)               /* SYN1..SYN4: your synthesised kits (SLOOP's, from its settings) */
-#define GB_NKITS (GB_KIT_SYN + 4)
-extern const gb_dkit gb_dkits[GB_NDKITS];
+#define GB_KIT_BAILAO (GB_KIT_SYN + 4)            /* (BAILÃO) TAMBORZÃO, VOLTMIX, BOLHA (ferramentas/kits_bailao.json): depois de
+                                                    * todos, para nenhum número de kit mudar (projetos, editor web) */
+#define GB_NBAILAO 3
+#define GB_NKITS (GB_KIT_BAILAO + GB_NBAILAO)
+extern const gb_dkit gb_dkits[GB_NDKITS + GB_NBAILAO];   /* (os 32 do SLOOP, depois os do BAILÃO) */
 extern const char *const gb_dkit_names[GB_NKITS];
 extern gb_dsnd gb_dsyn[4][16];          /* SYN1..SYN4 (RAM), in our keys' order */
 extern uint8_t gb_dsyn_crush[4];

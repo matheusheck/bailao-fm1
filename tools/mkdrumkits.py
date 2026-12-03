@@ -15,6 +15,16 @@ import json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 facts = json.load(open(os.path.join(HERE, '..', 'docs', 'sloop', 'facts.json'), encoding='utf-8'))
+# (BAILÃO) os kits do BAILE (ferramentas/kits_bailao.json), depois de todos os outros (GB_KIT_BAILAO, engine/drum.h):
+# cada um é um kit do SLOOP (base) com as pistas que o arquivo troca; sem o arquivo, sai o drumkits.c do SLOOP 3
+BAILAO = []
+_bp = os.path.join(HERE, '..', 'ferramentas', 'kits_bailao.json')
+if os.path.exists(_bp):
+    _bj = json.load(open(_bp, encoding='utf-8'))
+    for _kb in _bj['kits']:
+        _base = next(k for k in facts['synth_kits'] if k['name'] == _kb['base'])
+        _lanes = [dict(_bj['padrao'], **_kb['lanes'][ln]) if ln in _kb['lanes'] else s for ln, s in zip(facts['drum_lanes'], _base['lanes'])]
+        BAILAO.append({'name': _kb['name'], 'style': _kb['style'], 'crush': _kb['crush'], 'lanes': _lanes})
 LANES = facts['drum_lanes']            # SLOOP's synthesised kit: its 16 sounds, in its order
 # our 16 keys: SLOOP's synthesised sound and a semitone offset
 OURS = [('KICK', 0), ('KICK2', 0), ('SNARE', 0), ('CLAP', 0), ('CHH', 0), ('OHH', 0), ('CHH', -1), ('RIM', 0),
@@ -65,7 +75,7 @@ if os.path.exists(tp):
         if line.startswith('#') or '\t' not in line: continue
         kn, r, db = line.rstrip('\n').split('\t'); TRIM[(kn, int(r))] = float(db)
 uniq, idx, kits = [], {}, []
-for k in facts['synth_kits']:
+for k in facts['synth_kits'] + BAILAO:
     lanes = dict(zip(LANES, k['lanes'])); si = []
     for r, (name, semi) in enumerate(OURS):
         s = dict(punch(name, lanes[name])); s['trim'] = s.get('trim', 0.0) + TRIM.get((k['name'], r), 0.0)
@@ -76,11 +86,11 @@ for k in facts['synth_kits']:
 out.append('const gb_dsnd gb_dsnds[%d] = {' % len(uniq))
 for v in uniq: out.append('    { %s },' % ', '.join(str(x) for x in v))
 out.append('};')
-out.append('const gb_dkit gb_dkits[GB_NDKITS] = {')
+out.append('const gb_dkit gb_dkits[GB_NDKITS%s] = {' % (' + GB_NBAILAO' if BAILAO else ''))
 for k, si in kits: out.append('    { "%s", "%s", 0x%02X, { %s } },' % (k['name'], k['style'], k['crush'], ', '.join(str(i) for i in si)))
 out.append('};')
-names = facts['drum_kits'][:5] + [k['name'] for k in facts['synth_kits']] + facts['drum_kits'][5:]
+names = facts['drum_kits'][:5] + [k['name'] for k in facts['synth_kits']] + facts['drum_kits'][5:] + [k['name'] for k in BAILAO]
 out.append('const char *const gb_dkit_names[GB_NKITS] = { %s };' % ', '.join('"%s"' % n for n in names))
-assert len(facts['synth_kits']) == 32 and len(names) == 46, len(names)
+assert len(facts['synth_kits']) == 32 and len(names) == 46 + len(BAILAO), len(names)
 open(sys.argv[1], 'w', encoding='utf-8').write('\n'.join(out) + '\n')
-print('drum kits: %d synthesised' % len(facts['synth_kits']), file=sys.stderr)
+print('drum kits: %d synthesised + %d do BAILÃO' % (len(facts['synth_kits']), len(BAILAO)), file=sys.stderr)

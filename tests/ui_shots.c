@@ -237,6 +237,20 @@ int main(void)
     for (int r = 0; r < 16; r++) { v.drum_row[r] = 0; for (int i = 0; DG[r][i]; i++) if (DG[r][i] == 'x') v.drum_row[r] |= (uint16_t)(1u << i); }
     knob(&v, 0, "SOM", "CHIMB", 26, 0); knob(&v, 1, "QUANT", "100", 100, 0); knob(&v, 2, "GATE", "100", 50, 0); knob(&v, 3, "PASSOS", "16", 12, 0);
     shoot(&v, "31-drums");
+    {   /* (BAILÃO, D12) a tela BAILE: os três kits do BAILE, com as batidas dele (os passos de cada parte) */
+        static const struct { uint8_t kit, sel; uint16_t pads[16]; const char *nome; } B[3] = {
+            { 1, 0, { [0] = 0x441, [2] = 0x1111, [7] = 0x48, [9] = 0x5000 }, "31b-baile-tamborzao" },
+            { 2, 4, { [0] = 0x449, [2] = 0x1010, [4] = 0x5555, [7] = 0xC007 }, "31c-baile-voltmix" },
+            { 3, 2, { [0] = 0x8101, [2] = 0x3448, [8] = 0x1448, [4] = 0x1111 }, "31d-baile-bolha" } };
+        for (int i = 0; i < 3; i++) {
+            v.page = UI_DRUMS; v.baile_kit = B[i].kit; v.baile_passos = 16; v.bpm = 130; v.playing = 1; v.drum_at = 6;
+            v.drum_sel = B[i].sel; v.drum_cur = 3;
+            for (int r = 0; r < 16; r++) v.drum_row[r] = B[i].pads[r];
+            knob(&v, 0, "SOM", "BUMBO", 0, 0); knob(&v, 1, "PASSO", "4", 20, 0); knob(&v, 2, "GOLPE", "LIG", 100, 0); knob(&v, 3, "NÍVEL", "NORM", 66, 0);
+            shoot(&v, B[i].nome);
+        }
+        v.baile_kit = 0; v.bpm = 92;
+    }
     v.trk = 1; v.page = UI_ARP; snprintf(v.page_name, sizeof v.page_name, "ARP 1/2"); v.arp_n = 16;
     static const uint8_t UD[16] = { 0, 44, 100, 44, 0, 44, 100, 44, 0, 44, 100, 44, 0, 44, 100, 44 };
     memcpy(v.arp_seq, UD, 16);

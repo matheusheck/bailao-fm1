@@ -40,10 +40,10 @@ GB_SMALL static int kit_cached(int kit)                   /* its slot (-1: not h
 {
     int best = 0; uint32_t age = 0;
     for (int i = 0; i < NKC; i++) if (kc_kit[i] == kit + 1) { kc_last[i] = gb_blocks; return i; }
-    if (!gb_flash_ok && kit < GB_KIT_SYN) return -1;
+    if (!gb_flash_ok && (kit < GB_KIT_SYN || kit >= GB_KIT_BAILAO)) return -1;   /* (BAILÃO: os kits dele também moram na flash) */
     for (int i = 0; i < NKC; i++) { uint32_t a = kc_kit[i] ? gb_blocks - kc_last[i] : 0xFFFFFFFFu; if (a > age) { age = a; best = i; } }
-    if (kit >= GB_KIT_SYN) { for (int j = 0; j < 16; j++) KC[best][j] = gb_dsyn[kit - GB_KIT_SYN][j]; kc_crush[best] = gb_dsyn_crush[kit - GB_KIT_SYN]; }
-    else { const gb_dkit *k = &gb_dkits[kit - GB_KIT_SAMPLED]; for (int j = 0; j < 16; j++) KC[best][j] = gb_dsnds[k->s[j]]; kc_crush[best] = k->crush; }
+    if (kit >= GB_KIT_SYN && kit < GB_KIT_BAILAO) { for (int j = 0; j < 16; j++) KC[best][j] = gb_dsyn[kit - GB_KIT_SYN][j]; kc_crush[best] = gb_dsyn_crush[kit - GB_KIT_SYN]; }
+    else { const gb_dkit *k = &gb_dkits[kit >= GB_KIT_BAILAO ? GB_NDKITS + kit - GB_KIT_BAILAO : kit - GB_KIT_SAMPLED];   /* (BAILÃO: os dele no fim da tabela) */ for (int j = 0; j < 16; j++) KC[best][j] = gb_dsnds[k->s[j]]; kc_crush[best] = k->crush; }
     kc_kit[best] = (uint8_t)(kit + 1); kc_last[best] = gb_blocks;
     return best;
 }

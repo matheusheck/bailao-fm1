@@ -61,6 +61,7 @@
 #include "../app/ui.h"
 #include "../app/gfx.h"
 #include "../app/vis.h"
+#include "../app/baile.h"
 #include "../app/presets.h"
 #include "../app/harmony.h"
 #include "../app/engdesc.h"
@@ -326,6 +327,10 @@ static char *put_i(char *p, int v) { if (v > 0) *p++ = '+'; else if (v < 0) { *p
 static float clamp01(float v) { return v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v; }
 COLD static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static int is_drum(int t) { return S.trk[t].patch.engine == ENG_DRUM; }
+/* (BAILÃO, D12) o kit do BAILE na trilha (1..3), ou 0; o nome do pad no kit dela (o do kit do BAILE, se for um) */
+static int baile_da_trilha(int t) { return is_drum(t) ? baile_kit_de(gb_ev(&S.trk[t].patch, 0)) : 0; }
+COLD static const char *nome_pad(int t, int pad) { const char *n = baile_nome_pad(baile_da_trilha(t), pad & 15); return n ? n : PAD[pad & 15]; }
+COLD static const char *const *nomes_pads(int t) { static const char *N[16]; for (int i = 0; i < 16; i++) N[i] = nome_pad(t, i); return N; }
 /* a sound, as a number (a track's preset_of, a favourite): a factory sound (presets.c), US_BASE + one of your 32
  * places, and (3.2) FB_BASE + a DX7 voice of your FM6 bank (the editor's, or SLOOP 2.8's: PTCH B1..B27), which until
  * then only PTCH reached, without its name. The voices' names: kept in RAM, read one a round (fm6_bank_poll) */
@@ -337,7 +342,7 @@ COLD static int uk_ok(int kit)
 {
     if (kit >= GB_KIT_USR && kit < GB_KIT_USR + 4) return smp_user_nz(kit - GB_KIT_USR) > 0;
     if (kit == GB_KIT_USR + 4) return smp_user_nz(2) > 0 || smp_user_nz(3) > 0;   /* (4.0.3) USR3+4: one kit over two slots, as SLOOP 2.8.5 */
-    return kit >= GB_KIT_SYN && kit < GB_NKITS;
+    return kit >= GB_KIT_SYN && kit < GB_KIT_SYN + 4;   /* (BAILÃO: os kits do BAILE são de fábrica, não SEUS KITS) */
 }
 COLD static const char *uk_name(int kit)
 {
@@ -395,7 +400,7 @@ COLD static int sb_where(int f, int *cat)
 {
     if (f < 0) return -1;
     if (*cat == SB_FAV) for (int i = 0; i < US_NFAV; i++) if (us_fav[i] == f) return i;
-    if (f >= UK_BASE) { int k = f - UK_BASE; *cat = SB_UKIT; return k >= GB_KIT_USR && k < GB_NKITS ? k - GB_KIT_USR : -1; }
+    if (f >= UK_BASE) { int k = f - UK_BASE; *cat = SB_UKIT; return k >= GB_KIT_USR && k < GB_KIT_SYN + 4 ? k - GB_KIT_USR : -1; }   /* (BAILÃO: SEUS KITS) */
     if (f >= FB_BASE) { *cat = SB_BANK; return f - FB_BASE; }
     if (f >= US_BASE) { *cat = SB_USER; return f - US_BASE; }
     if (f >= gb_npresets) return -1;
@@ -740,7 +745,7 @@ static int note_of_key(int k) { return is_drum(trk) ? drum_note_of_key(k) : is_s
 COLD static void note_name(char *p, int t, int n)
 {
     static const char NM[12][3] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-    if (is_drum(t)) { p = put_s(p, PAD[n & 15]); *p = 0; return; }
+    if (is_drum(t)) { p = put_s(p, nome_pad(t, n)); *p = 0; return; }
     p = put_s(p, NM[n % 12]);
     if (n < 12) *p++ = '-'; else p = put_u(p, (uint32_t)(n / 12 - 1));
     *p = 0;
@@ -1301,7 +1306,7 @@ COLD static void fill_view(ui_view *v)
     for (int i = 0; i < GB_NPARAM; i++) v->prm[i] = (uint8_t)(base[trk][i] * 100.0f + 0.5f);
     v->dly_beats8 = (uint8_t)(DIV[dly_div].b24 / 3); v->dly_fb = (uint8_t)(S.dly_fb * 100.0f + 0.5f); v->rev_size = (uint8_t)(S.rev_fb * 100.0f + 0.5f);
     v->send_dly = (uint8_t)(S.trk[trk].send_dly.tgt * 100.0f + 0.5f); v->send_rev = (uint8_t)(S.trk[trk].send_rev.tgt * 100.0f + 0.5f);
-    v->pad_names = PAD; v->pad_hit = (int8_t)(is_drum(trk) ? last_note & 15 : -1);
+    v->pad_names = is_drum(trk) ? nomes_pads(trk) : PAD;   /* (BAILÃO: os nomes do kit do BAILE) */ v->pad_hit = (int8_t)(is_drum(trk) ? last_note & 15 : -1);
     v->pad_mute = is_drum(trk) ? S.trk[trk].patch.dmute : 0;
     /* a layer (SEQ at once, the others after 0.35 s or once used), else the page */
     uint32_t L = lay();
@@ -1409,7 +1414,7 @@ COLD static void fill_view(ui_view *v)
             if (is_drum(trk)) {                                  /* (3.3.8) the drums: the sound picked, its own level, ratchet */
                 note = last_note & 15; vel = 0; r = 1;
                 int has = seq_hit_get(&Q, trk, hold_step, note, &vel, &r);
-                knob(v, 0, "SOM", PAD[note], note * 100 / 15, 0);
+                knob(v, 0, "SOM", nome_pad(trk, note), note * 100 / 15, 0);
                 if (!has) { knob(v, 1, "NÍVEL", "--", -1, 0); knob(v, 2, "RAJADA", "--", -1, 0); }
                 else {
                     knob(v, 1, "NÍVEL", vel < 50 ? "FANTASMA" : vel < 85 ? "SUAVE" : vel < 115 ? "NORM" : "DURO", vel * 100 / 127, 0);
@@ -1428,6 +1433,8 @@ COLD static void fill_view(ui_view *v)
             }
         } else if (layer == BTN_SEQ && !(L & (1u << BTN_SEQ)) && is_drum(trk)) {   /* DRUMS: the kit's grid */
             v->page = UI_DRUMS; v->drum_sel = (uint8_t)(last_note & 15);
+            v->baile_kit = (uint8_t)baile_da_trilha(trk);   /* (BAILÃO, D12: a tela BAILE) */
+            v->baile_passos = (uint8_t)(k->pat[k->cur].steps > 255 ? 255 : k->pat[k->cur].steps);
             int steps = k->pat[k->cur].steps, at = Q.playing ? (int)seq_step_of(&Q, trk) - page * 16 : -1;
             v->drum_at = (int8_t)(at >= 0 && at < 16 ? at : -1);
             /* (3.4.4) the 16 sounds' rows and the sound picked's hits in one pass over the events (256 passes before:
@@ -1455,7 +1462,7 @@ COLD static void fill_view(ui_view *v)
                 knob(v, 3, "OCT-", "FECHAR", -1, 0);
                 v->knob[2].dial = v->knob[3].dial = 0;
             } else {
-                knob(v, 0, "SOM", PAD[n], n * 100 / 15, 0);
+                knob(v, 0, "SOM", nome_pad(trk, n), n * 100 / 15, 0);
                 *put_u(b, (uint32_t)dg_cur + 1u) = 0; knob(v, 1, "PASSO", b, dg_cur * 100 / (steps > 1 ? steps - 1 : 1), 0);
                 knob(v, 2, "GOLPE", has ? "LIG" : "--", has ? 100 : 0, 0);
                 if (has) knob(v, 3, "NÍVEL", FORCE[dg_lvl(vv)], dg_lvl(vv) * 33, 0); else knob(v, 3, "NÍVEL", "--", -1, 0);
@@ -1464,7 +1471,7 @@ COLD static void fill_view(ui_view *v)
             put_s(v->title, "PASSOS")[0] = 0; v->title_col = TRK_COL[trk];
             int pages = (k->pat[k->cur].steps + 15) / 16;
             p = put_s(v->sub, "TRILHA "); p = put_u(p, (uint32_t)POS[trk] + 1); p = put_s(p, " · ");
-            if (is_drum(trk)) p = put_s(p, PAD[last_note & 15]); else { p = put_u(p, (uint32_t)page + 1); *p++ = '/'; p = put_u(p, (uint32_t)pages); }
+            if (is_drum(trk)) p = put_s(p, nome_pad(trk, last_note)); else { p = put_u(p, (uint32_t)page + 1); *p++ = '/'; p = put_u(p, (uint32_t)pages); }
             *p = 0;
             step_tiles(v);
             note_name(b, trk, last_note); knob(v, 0, is_drum(trk) ? "SOM" : "NOTA", b, is_drum(trk) ? (last_note & 15) * 100 / 15 : last_note * 100 / 127, 0);
@@ -1573,7 +1580,7 @@ COLD static void fill_view(ui_view *v)
             put_s(v->sub, "TECLA: SEU SOM · PRETA: APAGA")[0] = 0;
             for (int i = 0; i < 16; i++) {
                 int off = (dm_live >> i) & 1u;
-                tile(v, i, off ? "DESL" : PAD[i], off ? T_RED : pattern_has_note(trk, i) ? T_DIM : T_EMPTY, 0, 0);
+                tile(v, i, off ? "DESL" : nome_pad(trk, i), off ? T_RED : pattern_has_note(trk, i) ? T_DIM : T_EMPTY, 0, 0);
             }
             knob(v, 0, "DESLOCA", "< >", -1, 0); knob_n(v, 1, "TAMANHO", k->pat[k->cur].steps, -1);   /* (4.0, as SLOOP 2.8.5) */
             for (int i = 0; i < 4; i++) v->knob[i].dial = 0;
@@ -1692,7 +1699,7 @@ COLD static void fill_view(ui_view *v)
         } else if (pg == PG_DSOUND && is_drum(trk)) {          /* the drums: each sound's own tune, decay, mute */
             v->page = UI_KIT;
             int n = last_note & 15; const gb_patch *dp = &S.trk[trk].patch;
-            knob(v, 0, "SOM", PAD[n], n * 100 / 15, 0);
+            knob(v, 0, "SOM", nome_pad(trk, n), n * 100 / 15, 0);
             *put_i(b, dp->dtune[n]) = 0; knob(v, 1, "AFINA", b, (dp->dtune[n] + 8) * 100 / 15, 0);
             *put_i(b, GB_DDEC(dp->ddec[n])) = 0; knob(v, 2, "DEC", b, (GB_DDEC(dp->ddec[n]) + 4) * 100 / 7, 0);
             { int dl = gb_dlev(dp->ddec[n]); char *e = put_i(b, dl); *e++ = 'D'; *e++ = 'B'; *e = 0;   /* (3.4.2, #25) the sound's own level */
@@ -2022,7 +2029,7 @@ COLD static void home_from(const uint8_t *h)
     home_apply();
 }
 COLD static int us_bank(void);
-COLD static int preset_valid(int k, int engine) { return k >= UK_BASE ? engine == ENG_DRUM && k - UK_BASE >= GB_KIT_USR && k - UK_BASE < GB_NKITS : k >= FB_BASE ? k < FB_BASE + FM6_NBANK && engine == ENG_FM6 : k >= US_BASE ? us_used(k - US_BASE) : k < gb_npresets && gb_presets[k].engine == engine; }
+COLD static int preset_valid(int k, int engine) { return k >= UK_BASE ? engine == ENG_DRUM && k - UK_BASE >= GB_KIT_USR && k - UK_BASE < GB_KIT_SYN + 4 : k >= FB_BASE ? k < FB_BASE + FM6_NBANK && engine == ENG_FM6 : k >= US_BASE ? us_used(k - US_BASE) : k < gb_npresets && gb_presets[k].engine == engine; }
 COLD static int proj_fetch(uint32_t off, void *dst, uint32_t n) { return flash_read(proj_at + off, dst, n); }
 COLD static void load_after(project_extra *xp);
 /* the saved project opened (3.3.5: the one), read from the flash a part at a time; none: a new project */
@@ -3545,7 +3552,7 @@ COLD static void keys(void)
         }
         if ((L & (1u << BTN_EDIT)) && is_drum(trk) && dm_mode) {
             layer_used = 1; dm_live ^= (uint16_t)(1u << (w & 15));
-            char b[24], *p = put_s(b, PAD[w & 15]); p = put_s(p, (dm_live >> (w & 15)) & 1u ? " DESL" : " LIG"); *p = 0; say(b);
+            char b[24], *p = put_s(b, nome_pad(trk, w)); p = put_s(p, (dm_live >> (w & 15)) & 1u ? " DESL" : " LIG"); *p = 0; say(b);
             continue;
         }
         if ((L & (1u << BTN_EDIT)) && Q.playing) {          /* ERASE playing: where the playhead passes, while held */

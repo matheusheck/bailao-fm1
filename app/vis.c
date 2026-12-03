@@ -357,8 +357,6 @@ static float back(float x) { x = x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x; float c 
  * cada: o sub embaixo, o médio (dois cones) no meio, a corneta em cima; no alto, o letreiro BAILÃO com LEDs em volta
  * e a assinatura (app/bailao.h, D11). Só retângulos, discos e texto: o mesmo desenho em qualquer azulejo
  * (tests/ui_shots.c confere), sem nada guardado entre um quadro e outro. */
-#define PR_AMARELO RGB(255, 210, 78)
-#define PR_ROSA RGB(255, 78, 137)
 #define PR_CREME RGB(255, 247, 230)
 #define PR_CAIXA RGB(34, 29, 25)
 #define PR_FUNDO RGB(14, 12, 10)
@@ -403,37 +401,27 @@ static void pr_paredao(float monta, const uint16_t *cor, const float *cone, cons
         }
     }
 }
-/* o letreiro: BAILÃO em neon (aceso 0..1), os LEDs em volta correndo (passo: qual acende; leds 0..1), a
- * assinatura embaixo (assina 0..1) */
-static void pr_letreiro(float aceso, float leds, uint32_t passo, float assina)
+/* (D13) o título na estética do BAILE: o rosto rosa, o contorno escuro e o relevo amarelo descendo para a direita;
+ * embaixo, a assinatura em amarelo (o "BY" do BAILE). Desenho nosso, em código: nada da arte do Mulú.
+ * y: o topo das maiúsculas; assina 0..1 */
+#define PR_VERDE RGB(48, 165, 72)
+#define PR_ESCURO RGB(40, 18, 28)
+#define PR_RELEVO RGB(255, 210, 78)
+#define PR_FACE RGB(242, 98, 152)
+static void pr_titulo(int y, float assina)
 {
-    if (gfx_visible(14, 4, 212, 48)) {
-        gfx_rfill(14, 4, 212, 48, 8, PR_CAIXA);
-        for (int i = 0; i < 18; i++) for (int lado = 0; lado < 2; lado++) {   /* 18 em cima, 18 embaixo */
-            int on = leds > 0.0f && (uint32_t)(i + (lado ? 0 : 9)) % 3u == passo % 3u;
-            uint16_t c = (i + lado) & 1 ? PR_ROSA : PR_AMARELO;
-            gfx_disc(24 + i * 11, lado ? 47 : 9, 2, on ? gfx_mix(PR_CAIXA, c, (unsigned)(leds * 32.0f)) : gfx_mix(PR_CAIXA, c, 6));
-        }
-        if (aceso > 0.0f) {
-            gfx_text_c(&font_l, 122, 17, "BAILÃO", gfx_mix(PR_CAIXA, PR_ROSA, (unsigned)(aceso * 32.0f)));
-            gfx_text_c(&font_l, 120, 15, "BAILÃO", gfx_mix(PR_CAIXA, PR_AMARELO, (unsigned)(aceso * 32.0f)));
-        } else gfx_text_c(&font_l, 120, 15, "BAILÃO", gfx_mix(PR_CAIXA, PR_AMARELO, 4));
+    static const char T[] = "BAILÃO";
+    if (gfx_visible(0, y - 4, GFX_W, 40)) {
+        int x = 120 - gfx_text_w(&font_l, T) / 2 - 2;
+        for (int d = 6; d >= 0; d--)                     /* a borda escura de todo o bloco (rosto e relevo) */
+            for (int i = 0; i < 4; i++) gfx_text(&font_l, x + d + (i == 0) - (i == 1), y + d + (i == 2) - (i == 3), T, PR_ESCURO);
+        for (int d = 5; d >= 1; d--) gfx_text(&font_l, x + d, y + d, T, PR_RELEVO);   /* o relevo amarelo, de trás para a frente */
+        gfx_text(&font_l, x, y, T, PR_FACE);            /* o rosto */
     }
-    if (assina > 0.0f && gfx_visible(0, 56, GFX_W, 30)) {
-        uint16_t c = gfx_mix(PR_FUNDO, PR_CREME, (unsigned)(assina * 32.0f));
-        gfx_text_c(&font_s, 120, 57, BAILAO_ASSINATURA, c);
-        gfx_text_c(&font_s, 120, 73, BAILAO_ASSINATURA_2, gfx_mix(PR_FUNDO, c, 22));
+    if (assina > 0.0f && gfx_visible(0, y + 34, GFX_W, 32)) {
+        gfx_text_r(&font_s, 214, y + 36, BAILAO_ASSINATURA, gfx_mix(PR_VERDE, PR_RELEVO, (unsigned)(assina * 32.0f)));
+        gfx_text_r(&font_s, 214, y + 52, BAILAO_ASSINATURA_2, gfx_mix(PR_VERDE, RGB(255, 247, 230), (unsigned)(assina * 26.0f)));
     }
-}
-/* o neon acendendo: pisca duas vezes antes de firmar */
-static float pr_neon(float t)
-{
-    if (t < 1.30f) return 0.0f;
-    if (t < 1.36f) return 1.0f;
-    if (t < 1.46f) return 0.15f;
-    if (t < 1.52f) return 0.8f;
-    if (t < 1.58f) return 0.3f;
-    return ease((t - 1.58f) / 0.15f);
 }
 /* um golpe que começou em t0: 1 na hora, 0 depois de dura */
 static float pr_golpe(float t, float t0, float dura) { float d = t - t0; return d < 0.0f || d > dura ? 0.0f : 1.0f - d / dura; }
@@ -441,21 +429,24 @@ static void paredao(void)                               /* o estilo PAREDÃO: o 
 {
     float cone[5], brilho[5];
     for (int k = 0; k < 5; k++) { cone[k] = (float)M->lv[k] * (1.0f / 255.0f); brilho[k] = (float)M->fl[k] * (1.0f / 255.0f); }
-    pr_letreiro(1.0f, 1.0f, I.beats256 >> 6, 1.0f);
+    gfx_fill(0, 0, GFX_W, GFX_H, PR_VERDE);
+    pr_titulo(14 + (isin((int)(I.beats256 << 2)) >> 13), 1.0f);   /* (o título balança na batida) */
     pr_paredao(-1.0f, I.col, cone, brilho);
 }
 #endif
 void vis_splash_draw(void)
 {
 #if BAILAO_PAREDAO
-    /* (BAILÃO) a abertura: as caixas sobem (0 a 1,2 s), os cones dão o bumbo do Tamborzão (passos 1, 7 e 11 a
-     * 130 BPM, de 1,15 s) e as cornetas o ataque (1, 5, 9, 13), o neon acende (1,3 s), os LEDs correm, a assinatura */
-    gfx_fill(0, 0, GFX_W, GFX_H, PR_FUNDO);
+    /* (BAILÃO, D13) a abertura: no verde, as caixas sobem (0 a 1,2 s), os cones dão o bumbo do Tamborzão (passos 1,
+     * 7 e 11 a 130 BPM, de 1,15 s) e as cornetas o ataque (1, 5, 9, 13), o título cai do alto com um quique (1,2 s), a
+     * assinatura aparece */
+    gfx_fill(0, 0, GFX_W, GFX_H, PR_VERDE);
     float t = (float)SPL_MS * 0.001f, semi = 60.0f / 130.0f / 4.0f, cone[5], brilho[5];
     float bumbo = pr_golpe(t, 1.15f, 0.2f) + pr_golpe(t, 1.15f + 6.0f * semi, 0.2f) + pr_golpe(t, 1.15f + 10.0f * semi, 0.2f);
     float ataque = 0.0f; for (int p = 0; p < 4; p++) ataque += pr_golpe(t, 1.15f + 4.0f * (float)p * semi, 0.15f);
     for (int k = 0; k < 5; k++) { cone[k] = bumbo; brilho[k] = ataque; }
-    pr_letreiro(pr_neon(t), ease((t - 1.5f) / 0.3f), (uint32_t)(t * 12.0f), ease((t - 1.9f) / 0.3f));
+    float cai = back((t - 1.2f) / 0.45f);
+    if (cai > 0.0f) pr_titulo(14 - (int)((1.0f - cai) * 70.0f), ease((t - 1.8f) / 0.35f));
     pr_paredao(t, SPL_COL, cone, brilho);
     (void)SPL_VER;
 #else

@@ -25,8 +25,8 @@ build/midi_test: tests/midi_test.c app/midi.c app/midi.h app/edproto.c app/edpro
 	mkdir -p build && $(CC) $(CFLAGS) -o $@ tests/midi_test.c app/midi.c app/edproto.c
 build/arp_test: tests/arp_test.c app/arp.c app/arp.h
 	mkdir -p build && $(CC) $(CFLAGS) -o $@ tests/arp_test.c app/arp.c
-build/ui_shots: tests/ui_shots.c app/ui.c app/ui.h app/gfx.c app/gfx.h app/fonts.c app/vis.c app/vis.h
-	mkdir -p build && $(CC) $(CFLAGS) -o $@ tests/ui_shots.c app/ui.c app/gfx.c app/vis.c app/fonts.c engine/common.c -lm
+build/ui_shots: tests/ui_shots.c app/ui.c app/ui.h app/gfx.c app/gfx.h app/fonts.c app/vis.c app/vis.h app/baile.c app/baile.h
+	mkdir -p build && $(CC) $(CFLAGS) -o $@ tests/ui_shots.c app/ui.c app/gfx.c app/vis.c app/baile.c app/fonts.c engine/common.c -lm
 fonts:                  # the screen's fonts again (app/fonts.c, from Inter Bold: tools/mkfont.py)
 	python3 tools/mkfont.py app/fonts.c
 build/store_test: tests/store_test.c app/store.c app/store.h app/project.c app/project.h app/psound.c app/psound.h app/xbank.c app/xbank.h seq/seq.c $(ENGINE)
@@ -47,13 +47,13 @@ fuzz: build/fuzz
 build/fuzz: $(FUZZSRC)
 	mkdir -p build && gcc -O1 -g -std=c11 -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -o $@ $(FUZZSRC) -lm
 # the PC twin: fw/main.c itself on a simulated FM-1 (host/), its scenarios (host/twin.sh), under the sanitizers
-TWINSRC = host/twin.c host/hal.c app/project.c app/psound.c app/presets.c app/preset_data.c app/sloopimport.c app/sloop_kinds.c app/usersnd.c app/xbank.c app/edproto.c app/store.c app/ui.c app/gfx.c app/vis.c app/fonts.c app/harmony.c app/midi.c app/arp.c app/engdesc.c app/demo_song.c seq/seq.c $(ENGINE)
+TWINSRC = host/twin.c host/hal.c app/project.c app/psound.c app/presets.c app/preset_data.c app/sloopimport.c app/sloop_kinds.c app/usersnd.c app/xbank.c app/edproto.c app/store.c app/ui.c app/gfx.c app/vis.c app/baile.c app/fonts.c app/harmony.c app/midi.c app/arp.c app/engdesc.c app/demo_song.c seq/seq.c $(ENGINE)
 twin: build/twin build/fw/fw.area
 	sh host/twin.sh 60 "1 2"
 # (3.4.1) the window's code (fw/ram.ld .xtext: these files whole, and main.c's COLD, store.c's XT) in the twin's
 # section tw_xt, every call into it seen (-finstrument-functions): one while the window is off stops the twin
 # (host/hal.c), as it would freeze the FM-1 (3.4.0: CPU OVERLOAD said during a save)
-TWINWIN = app/ui.c app/gfx.c app/fonts.c app/presets.c app/preset_data.c app/engdesc.c app/project.c app/harmony.c app/sloopimport.c app/sloop_kinds.c app/usersnd.c app/xbank.c app/vis.c app/demo_song.c engine/slice_scan.c engine/drumkits.c
+TWINWIN = app/ui.c app/gfx.c app/baile.c app/fonts.c app/presets.c app/preset_data.c app/engdesc.c app/project.c app/harmony.c app/sloopimport.c app/sloop_kinds.c app/usersnd.c app/xbank.c app/vis.c app/demo_song.c engine/slice_scan.c engine/drumkits.c
 TWFLAGS = -DHOST -O1 -g -std=gnu11 -w -ffp-contract=off -fno-reorder-functions -fsanitize=address,undefined -fno-omit-frame-pointer -pthread
 build/twin: $(TWINSRC) fw/main.c host/twin.h
 	mkdir -p build/twobj && for f in $(TWINWIN); do o=build/twobj/$$(echo $$f | tr / _).o; gcc $(TWFLAGS) -finstrument-functions -c $$f -o $$o && objcopy --rename-section .text=tw_xt $$o || exit 1; done

@@ -60,6 +60,8 @@ O BAILE é limitado de propósito (1 compasso, 4 partes, sem salvar, sem gravar,
 | **D7** | Nome **BAILÃO**, versão começa em **0.1**; SOBRE diz "baseado no SLOOP 3.4.4" | identidade própria, crédito claro | precisa do glifo Ã na fonte |
 | **D8** | Botões físicos mantêm o nome impresso (FX, SAVE, REC…); tela e docs dizem a função em português | o que está escrito no aparelho não muda | o diagrama faz a ponte |
 | **D11** | Assinatura **"BAILÃO por Mulú e Heckinho"** na abertura, no SOBRE, no instalador e nos releases; reserva até o ok do Mulú: "BAILÃO por Heckinho · nascido do BAILE do Mulú" | o BAILÃO nasce do BAILE do Mulú; o Heckinho faz o fork | botar o nome de alguém como coautor só com o "sim" dele: pedir junto com a autorização dos samples e da arte |
+| **D12** | **Tela BAILE na trilha 5**: com um kit do BAILE (TAMBORZÃO, VOLTMIX, BOLHA), a grade da bateria (SEQ) é desenhada como a tela do BAILE: o fundo inteiro na cor do kit (amarelo `#FFE300`, violeta `#6300FF`, ciano `#00FFFF`), o nome do kit no alto, as 4 partes do kit com os 16 passos, PASSOS · TOCANDO · BPM, e a legenda das teclas. Os controles são os da grade do SLOOP 3 (pretas escolhem o som, brancas ligam os passos); outros kits mostram a grade de 16 sons | pedido do Heckinho (02/12): "a mesma tela do BAILE", fundo mudando com a bateria | os ícones e títulos desenhados do BAILE são do Mulú: os nossos são feitos em código, na mesma estética |
+| **D13** | **Abertura na estética do BAILE**: fundo verde, BAILÃO em rosa com relevo amarelo e contorno escuro, a assinatura em amarelo embaixo ("POR …", como o "BY MULÚ"), e o paredão no lugar do retrato | pedido do Heckinho (02/12): "gosto muito da estética" | o retrato e o logotipo do BAILE são do Mulú: nada deles é copiado, só a ideia de cor e forma |
 | **D10** | **Abrir espaço antes de crescer**: tirar a importação do SLOOP 2.8 e a música demo; se faltar, sets de samples (detalhes na seção 7) | medido na fase 0: o firmware tem só 440 bytes livres | o BAILÃO deixa de ler dados do SLOOP 2.8 |
 | **D9** | Repositório: fork no GitHub de `isod89/sloop3-fm1` → `bailao-fm1`, com `upstream` apontando para o original | histórico e crédito preservados, sync com o upstream | criar o fork é ação sua no GitHub |
 
@@ -277,7 +279,16 @@ você instalou no FM-1, ligou e navegou pelas páginas.
 ### Fase 2 — Batida brasileira (G)
 
 - [ ] `ferramentas/mkbatidas.py` + as 9 batidas de funk; categoria BATIDAS.
-- [ ] Os 6 kits de funk; categorias BRASIL / MUNDO; nome de pad por kit.
+- [~] Os 6 kits de funk; categorias BRASIL / MUNDO; nome de pad por kit. **Feito (03/12, adiantado pelo pedido do
+      Heckinho):** TAMBORZÃO, VOLTMIX e BOLHA sintetizados (`ferramentas/kits_bailao.json` → `tools/mkdrumkits.py` e
+      `tools/mkpresets.py`), kits 46–48 e presets no fim (nenhum número antigo muda), nomes de pad por kit (ATAQUE,
+      SLAP, CONGA…). Volume no meio da faixa dos outros kits (−3,1 / −3,2 / −3,4 dB, K-weighted); o acerto por pad e
+      o timbre esperam o ouvido. **Falta:** MANDELÃO, RAVE, BREGA; as categorias BRASIL / MUNDO.
+- [x] **Tela BAILE (D12)**: com um kit do BAILE, a grade da bateria vira a tela do BAILE (`app/baile.c`): fundo na cor
+      do kit, ícone e título desenhados em código, as 4 partes com os 16 passos, PASSOS · TOCANDO · BPM, os 4 knobs
+      em caixas, a legenda PRETAS → SOM, BRANCAS → PASSOS. Capturas: `build/shots/31b..31d-baile-*`.
+- [x] **Abertura na estética do BAILE (D13)**: fundo verde, BAILÃO rosa com relevo amarelo e contorno escuro, a
+      assinatura em amarelo, o paredão embaixo; o visualizador PAREDÃO igual.
 - [ ] Liga e toca (só com projeto vazio) + ajuste AO LIGAR.
 - [ ] Saturação no master.
 - [ ] Sons brasileiros de fábrica (GRAVE MANDELÃO, SIRENE…), com nível casado (`make levels`).
@@ -351,6 +362,9 @@ A partir do primeiro passo o firmware deixa de ser idêntico ao do upstream: a p
 
 **Depois do passo 1** (branch `fase-1`): firmware 274.524 de 283.648 bytes, **folga 9.124**; RAM slot com folga de
 1.080 bytes; o resto igual. O passo 2 ficou para a fase 2.
+
+**Depois dos kits do BAILE, da tela BAILE e da abertura nova (03/12):** firmware 278.840 de 283.648 bytes, **folga
+4.808**; RAM slot 872. As batidas de fábrica e o resto da fase 2 vão precisar do passo 3 (tirar sets de samples).
 
 **Depois de fonte, tema, D5 e paredão:** firmware 275.960 de 283.648 bytes, **folga 7.688** (a fonte custou ~4 KB;
 o paredão no lugar do barco devolveu ~2,4 KB; a D5 tirou a leitura das betas). RAM slot com folga de 1.064 bytes.

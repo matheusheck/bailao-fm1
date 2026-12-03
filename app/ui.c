@@ -12,6 +12,7 @@
 #include "ui.h"
 #include "gfx.h"
 #include "vis.h"
+#include "baile.h"
 #include "../engine/engine.h"   /* (SP_*: which value is which) */
 
 /* ---------------------------------------------------------------- the colours */
@@ -1007,7 +1008,8 @@ void ui_draw(const ui_view *v)
     case UI_TRACKS: page_tracks(v); break;
     case UI_LAYER: if (v->cols == 5) { layer_title3(v); tiles3(v); footer3(v); } else { layer_title(v); tiles(v); dials(v, 184, 0, 0); } break;
     case UI_PUNCH: layer_title(v); punch_tiles(v); dials(v, 184, 0, 0); break;
-    case UI_DRUMS: page_drums3(v); footer3(v); if ((v->toast || v->info) && gfx_visible(0, 0, GFX_W, 40)) info_line3(v->toast ? v->toast : v->info, 0, 2, GFX_W, 36); break;
+    case UI_DRUMS: if (v->baile_kit) baile_desenhar(v); else { page_drums3(v); footer3(v); }   /* (BAILÃO, D12) */
+                    if ((v->toast || v->info) && gfx_visible(0, 0, GFX_W, 40)) info_line3(v->toast ? v->toast : v->info, 0, 2, GFX_W, 36); break;
     case UI_NOTES: page_notes3(v); footer3(v); if ((v->toast || v->info) && gfx_visible(0, 0, GFX_W, 40)) info_line3(v->toast ? v->toast : v->info, 0, 2, GFX_W, 36); break;
     case UI_KIT: if (is_drum_v(v)) page_drums(v); else page_frame(v); break;
     case UI_REC: page_rec(v); break;
